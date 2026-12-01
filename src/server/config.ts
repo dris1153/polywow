@@ -18,6 +18,8 @@ export interface AppConfig {
   llmModel: string;
   aiMaxLlmCallsPerDay: number;
   aiMaxUsdPerDay: number;
+  /** Risk and execution engine on scan candidates (EXECUTION=1). Off by default. */
+  executionEnabled: boolean;
   dashboardPassword: string;
   sessionSecret: string;
   dataDir: string;
@@ -85,6 +87,10 @@ export function loadConfig(env: Env = process.env): AppConfig {
   const aiMaxUsdPerDay = Number(env.AI_MAX_USD_PER_DAY?.trim() || 3);
   if (!Number.isFinite(aiMaxUsdPerDay) || aiMaxUsdPerDay < 0) problems.push('AI_MAX_USD_PER_DAY must be a non-negative number');
 
+  const executionEnabled = env.EXECUTION?.trim() === '1';
+  // Both would trade the same demo account: position limits, halts, the reconciler and the kill switch would see each other's positions.
+  if (executionEnabled && env.XS_FORWARD?.trim() === '1' && okxEnv === 'demo') problems.push('EXECUTION=1 cannot be combined with XS_FORWARD=1 on the same demo account');
+
   const okxRestHost = env.OKX_REST_HOST?.trim() || 'https://openapi.okx.com';
   if (!isOkxHttpsHost(okxRestHost)) problems.push('OKX_REST_HOST must be an https URL on an okx.com host');
 
@@ -100,6 +106,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     llmModel,
     aiMaxLlmCallsPerDay,
     aiMaxUsdPerDay,
+    executionEnabled,
     dashboardPassword,
     sessionSecret,
     dataDir: env.DATA_DIR?.trim() || './data',

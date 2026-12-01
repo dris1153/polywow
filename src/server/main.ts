@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { aiRoutes } from './api/ai-routes';
+import { engineRoutes } from './api/engine-routes';
+import { TradeStore } from './db/trade-store';
+import { startExecution } from './execution/execution-service';
 import { createAiService } from './ai/ai-service';
 import { backtestRoutes } from './api/backtest-routes';
 import { decisionRoutes } from './api/decision-routes';
@@ -33,8 +36,10 @@ async function boot(): Promise<void> {
 
   const store = new DecisionEventStore(db);
   const ai = createAiService(config, db);
-  const { scheduler } = createScanEngine(okx, store, hub, ai);
-  routes.push(...decisionRoutes({ store, scheduler, okx }), ...aiRoutes(ai.store, okx));
+  const trades = new TradeStore(db);
+  const execution = config.executionEnabled ? startExecution(okx, trades, store, hub) : null;
+  const { scheduler } = createScanEngine(okx, store, hub, ai, execution ? (summary) => execution.controller.onCandidates(summary) : undefined);
+  routes.push(...decisionRoutes({ store, scheduler, okx }), ...aiRoutes(ai.store, okx), ...engineRoutes(execution?.controller ?? null, trades, okx));
 
   routes.push(...backtestRoutes(reports));
 
@@ -54,6 +59,7 @@ async function boot(): Promise<void> {
     stopping = true;
     scheduler.stop();
     stopXs?.();
+    execution?.stop();
     okx.close();
     hub.close();
     server.close(() => {

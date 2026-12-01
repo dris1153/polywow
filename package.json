@@ -17,7 +17,8 @@
     "backtest": "tsx scripts/run-backtest.ts",
     "backtest:xs": "tsx scripts/run-xs-momentum.ts",
     "xs:report": "tsx scripts/xs-report.ts",
-    "xs:rehearsal": "tsx scripts/xs-rehearsal.ts"
+    "xs:rehearsal": "tsx scripts/xs-rehearsal.ts",
+    "demo:roundtrip": "tsx scripts/demo-order-roundtrip.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

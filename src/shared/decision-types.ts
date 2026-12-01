@@ -37,6 +37,12 @@ export type ReasonCode =
   | 'JEV_OK' | 'JEV_REJECT' | 'LLM_APPROVE' | 'LLM_REDUCE' | 'LLM_VETO'
   // ai gate: fail-closed reasons (the AI stage could not give an answer, so there is no trade)
   | 'AI_NOT_CONFIGURED' | 'AI_TIMEOUT' | 'AI_AUTH_ERROR' | 'AI_RATE_LIMITED' | 'AI_BAD_RESPONSE' | 'AI_ERROR' | 'AI_BUDGET_EXHAUSTED'
+  // risk
+  | 'RISK_OK' | 'SIZE_BELOW_MIN' | 'INSUFFICIENT_MARGIN' | 'EXPOSURE_LIMIT' | 'SL_BEYOND_LIQUIDATION'
+  // execution
+  | 'ORDER_PLACED' | 'ORDER_REJECTED' | 'ORDER_FILLED' | 'ORDER_EXPIRED' | 'EXECUTION_OFF' | 'ENGINE_PAUSED' | 'AWAITING_CONFIRM' | 'CONFIRM_REJECTED' | 'CONFIRM_TIMEOUT'
+  // manage (open positions and the engine itself)
+  | 'BE_MOVED' | 'TIME_STOP' | 'POSITION_CLOSED' | 'SL_MISSING_FIXED' | 'KILL_SWITCH' | 'ENGINE_HALTED' | 'ENGINE_RESUMED'
   // cycle level
   | 'CYCLE_STARTED' | 'CYCLE_FAILED';
 

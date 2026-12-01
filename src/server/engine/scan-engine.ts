@@ -1,5 +1,6 @@
 import { resolveShadowOutcomes } from '../ai/shadow-outcome-tracker';
 import type { AiService } from '../ai/ai-service';
+import type { CycleSummary } from '../../shared/decision-types';
 import { CandleStore } from '../market/candle-store';
 import type { DecisionEventStore } from '../db/decision-event-store';
 import type { OkxClientHub } from '../okx/okx-client-hub';
@@ -13,7 +14,7 @@ export interface ScanEngine {
 }
 
 /** Wires one scan cycle to the OKX clients, the event store and the UI socket. */
-export function createScanEngine(okx: OkxClientHub, store: DecisionEventStore, hub: UiSocketHub, ai?: AiService): ScanEngine {
+export function createScanEngine(okx: OkxClientHub, store: DecisionEventStore, hub: UiSocketHub, ai?: AiService, onCycle?: (summary: CycleSummary) => Promise<void>): ScanEngine {
   const candleStore = new CandleStore();
   const state: ScanState = { openInterestCcy: new Map(), snapshotAt: 0 }; // mutated by runScanCycle
 
@@ -48,6 +49,7 @@ export function createScanEngine(okx: OkxClientHub, store: DecisionEventStore, h
     store.prune();
     hub.broadcast('decision', events);
     hub.broadcast('cycle', summary);
+    await onCycle?.(summary).catch((err) => console.error('execution hand-off failed:', err));
     if (ai) await resolveShadowOutcomes({ store: ai.store, candleStore, market: clients.market, env: summary.env }).catch((err) => console.error('shadow outcome update failed:', err));
     console.log(`scan ${summary.cycleId}: status=${summary.status} regime=${summary.regime} dataErrors=${summary.dataErrors} candidates=${summary.candidates.map((c) => `${c.instId}:${c.direction}:${c.score}`).join(',') || 'none'}`);
   }

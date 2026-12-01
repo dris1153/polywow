@@ -41,6 +41,11 @@ export class OkxAccountApi {
     return (await this.rest.get<Raw>('/api/v5/account/positions', { instType, instId }, true)).map(parsePosition);
   }
 
+  /** Closed positions, newest first (realized PnL includes fees and funding). */
+  positionsHistory(instId: string, instType = 'SWAP'): Promise<Raw[]> {
+    return this.rest.get<Raw>('/api/v5/account/positions-history', { instType, instId }, true);
+  }
+
   async setLeverage(params: SetLeverageParams): Promise<void> {
     if (!Number.isInteger(params.lever) || params.lever < 1) throw new Error(`Invalid leverage: ${params.lever}`);
     await this.rest.post('/api/v5/account/set-leverage', { ...params, lever: String(params.lever) });

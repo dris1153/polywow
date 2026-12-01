@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Risk Engine & Execution"
-status: pending
+status: in-progress
 priority: P1
 effort: "2.5d"
 dependencies: [2, 3, 4, 5]
@@ -89,3 +89,9 @@ Missing-SL fix in reconciler: place SL algo at entry ∓ distance equal to 1% eq
 
 ## Next Steps
 Phase 7 surfaces controls, positions, equity.
+
+## Build log (2026-12-01)
+Built, unit-tested (312 tests pass) and run end to end on the real demo API (`npm run demo:roundtrip`): resting post-only entry expires and is cancelled, market fill becomes an open trade, the attached stop shows up as an `oco` algo, break-even amends it, a deleted stop is placed again, kill closes everything, realized PnL is read from positions-history. Real responses are saved in `src/server/execution/fixtures/` and used by tests.
+- Isolation decision (user, 2026-12-01): the engine is OFF by default (`EXECUTION=1` turns it on), refuses to start together with `XS_FORWARD=1` on the same demo account (config error), starts PAUSED, and only ever touches trades it opened itself (no adoption of foreign positions; kill/reconcile ignore the momentum book). The 2-week soak waits for the forward test to end or a second demo account.
+- Deviations: engine states are `running | paused | halted` (the confirm queue is separate, in memory, 15 min TTL); no WebSocket account feed (60s REST tick is enough); no adoption of external positions; the missing-stop repair re-places the trade's own stop/target (not a 1%-equity distance) and flattens when that fails; routes use `POST /api/candidates/approve|reject` with `{id}` instead of `:id` paths.
+- Not verified yet: attached TP/SL size after a PARTIAL fill; container restarts mid-position (only unit tested); the HTTP routes themselves (no route test); live (blocked by the phase 4 gate, as intended).

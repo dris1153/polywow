@@ -57,6 +57,12 @@ export class DecisionEventStore {
     }
   }
 
+  /** Events that belong to no scan cycle (risk, execution and position management). */
+  appendEvents(events: DecisionEvent[]): void {
+    const insert = this.db.prepare('INSERT OR IGNORE INTO decision_events (id, cycle_id, env, ts, stage, inst_id, outcome, reason_code, reason_text, metrics_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    for (const e of events) insert.run(e.id, e.cycleId, e.env, e.ts, e.stage, e.instId, e.outcome, e.reasonCode, e.reasonText, JSON.stringify(e.metrics));
+  }
+
   listCycles(env: 'demo' | 'live', limit = 20): CycleSummary[] {
     const rows = this.db.prepare('SELECT summary_json FROM scan_cycles WHERE env = ? ORDER BY started_at DESC LIMIT ?').all(env, clamp(limit)) as Row[];
     return rows.map((r) => JSON.parse(r.summary_json as string));

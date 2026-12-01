@@ -122,6 +122,43 @@ const MIGRATIONS: string[] = [
      net_r REAL,
      exit_reason TEXT
    );`,
+  `CREATE TABLE trades (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     env TEXT NOT NULL CHECK (env IN ('demo','live')),
+     inst_id TEXT NOT NULL,
+     direction TEXT NOT NULL,
+     cycle_id TEXT NOT NULL,
+     candle_ts INTEGER NOT NULL,
+     cl_ord_id TEXT NOT NULL,
+     status TEXT NOT NULL CHECK (status IN ('pending','open','closed','expired','failed')),
+     contracts REAL NOT NULL,
+     entry REAL NOT NULL,
+     stop_loss REAL NOT NULL,
+     take_profit REAL NOT NULL,
+     ct_val REAL NOT NULL,
+     size_mult REAL NOT NULL,
+     risk_usd REAL NOT NULL,
+     ord_id TEXT,
+     expires_at INTEGER NOT NULL,
+     created_at INTEGER NOT NULL,
+     filled_at INTEGER,
+     fill_px REAL,
+     fill_sz REAL,
+     be_moved INTEGER NOT NULL DEFAULT 0,
+     closed_at INTEGER,
+     close_px REAL,
+     close_reason TEXT,
+     pnl_usd REAL,
+     note TEXT,
+     UNIQUE (env, cl_ord_id)
+   );
+   CREATE INDEX idx_trades_env_status ON trades (env, status);
+   CREATE TABLE equity_snapshots (
+     env TEXT NOT NULL CHECK (env IN ('demo','live')),
+     ts INTEGER NOT NULL,
+     equity REAL NOT NULL,
+     PRIMARY KEY (env, ts)
+   ) WITHOUT ROWID;`,
 ];
 
 const currentVersion = (db: DatabaseSync) => (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
