@@ -44,6 +44,14 @@ export interface XsPair {
   candles: Candle[];
 }
 
+/** What ranks the pairs. Momentum is the frozen default; a research hypothesis can bring its own score and funding model. */
+export interface XsSignal {
+  /** Higher = more long. undefined when the pair cannot be ranked at t. */
+  score(p: Indexed, t: number): number | undefined;
+  /** Funding earned by a LONG leg over (t, t+step] as a fraction of notional (negative = it pays); shorts get the opposite sign. */
+  longFunding?(p: Indexed, t: number, step: number): number | undefined;
+}
+
 export interface XsPeriod {
   startTs: number;
   endTs: number;
@@ -54,6 +62,8 @@ export interface XsPeriod {
   longGross: number;
   shortGross: number;
   cost: number;
+  /** Funding earned by the book over the week (only when the signal models it); already inside `net`. */
+  funding?: number;
   net: number;
   /** Positions opened or closed at the start of this period. */
   tradedLegs: number;
@@ -88,8 +98,17 @@ function trailingDailyVol(p: Indexed, t: number, days: number): number | null {
   return n >= days * 24 * 0.98 ? sum / days : null;
 }
 
+export const momentumSignal = (cfg: XsConfig = xsConfig): XsSignal => ({
+  score: (p, t) => {
+    const now = priceAt(p, t);
+    const before = priceAt(p, t - cfg.lookbackDays * DAY);
+    return now === undefined || before === undefined ? undefined : now / before - 1;
+  },
+});
+
 export interface RankedPair {
   id: string;
+  /** The signal's score (the lookback return for momentum). */
   ret: number;
   vol: number;
   p: Indexed;
@@ -104,14 +123,13 @@ export interface Book {
 }
 
 /** The one place that decides what to hold at time t; shared by the backtest and the live executor. */
-export function selectBook(indexed: Indexed[], t: number, cfg: XsConfig = xsConfig): Book {
+export function selectBook(indexed: Indexed[], t: number, cfg: XsConfig = xsConfig, signal: XsSignal = momentumSignal(cfg)): Book {
   const ranked: RankedPair[] = [];
   for (const p of indexed) {
-    const now = priceAt(p, t);
-    const before = priceAt(p, t - cfg.lookbackDays * DAY);
+    const score = signal.score(p, t);
     const vol = trailingDailyVol(p, t, cfg.lookbackDays);
-    if (now === undefined || before === undefined || vol === null || vol < cfg.minDailyVolUsd) continue;
-    ranked.push({ id: p.instId, ret: now / before - 1, vol, p });
+    if (score === undefined || vol === null || vol < cfg.minDailyVolUsd) continue;
+    ranked.push({ id: p.instId, ret: score, vol, p });
   }
   ranked.sort((a, b) => b.ret - a.ret);
   if (ranked.length < cfg.minEligible) return { ranked, longs: [], shorts: [] };
@@ -119,7 +137,7 @@ export function selectBook(indexed: Indexed[], t: number, cfg: XsConfig = xsConf
   return { ranked, longs: ranked.slice(0, k), shorts: ranked.slice(-k) };
 }
 
-export function runXsMomentum(pairs: XsPair[], from: number, to: number, cfg: XsConfig = xsConfig): XsPeriod[] {
+export function runXsMomentum(pairs: XsPair[], from: number, to: number, cfg: XsConfig = xsConfig, signal: XsSignal = momentumSignal(cfg)): XsPeriod[] {
   const indexed = pairs.map(indexPair);
   const step = cfg.rebalanceDays * DAY;
   const periods: XsPeriod[] = [];
@@ -128,7 +146,7 @@ export function runXsMomentum(pairs: XsPair[], from: number, to: number, cfg: Xs
   let started = false;
 
   for (let t = Math.ceil(from / step) * step; t + step <= to; t += step) {
-    const { ranked, longs, shorts } = selectBook(indexed, t, cfg);
+    const { ranked, longs, shorts } = selectBook(indexed, t, cfg, signal);
 
     // Leading weeks before enough history exists are not part of the strategy's life; later flat weeks are.
     if (!started && ranked.length < cfg.minEligible) continue;
@@ -168,7 +186,12 @@ export function runXsMomentum(pairs: XsPair[], from: number, to: number, cfg: Xs
 
     const longGross = longs.reduce((a, r) => a + w * legReturn(r), 0);
     const shortGross = shorts.reduce((a, r) => a - w * legReturn(r), 0);
-    periods.push({ startTs: t, endTs: t + step, eligible: ranked.length, longs: longs.map((r) => r.id), shorts: shorts.map((r) => r.id), longGross, shortGross, cost, net: longGross + shortGross - cost, tradedLegs: traded });
+    const earned = (r: RankedPair) => signal.longFunding?.(r.p, t, step) ?? 0;
+    const funding = signal.longFunding ? longs.reduce((a, r) => a + w * earned(r), 0) - shorts.reduce((a, r) => a + w * earned(r), 0) : undefined;
+    periods.push({
+      startTs: t, endTs: t + step, eligible: ranked.length, longs: longs.map((r) => r.id), shorts: shorts.map((r) => r.id), longGross, shortGross, cost,
+      ...(funding === undefined ? {} : { funding }), net: longGross + shortGross + (funding ?? 0) - cost, tradedLegs: traded,
+    });
     prevLongs = new Set(longs.map((r) => r.id));
     prevShorts = new Set(shorts.map((r) => r.id));
   }

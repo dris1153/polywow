@@ -24,6 +24,27 @@ export class HistoryStore {
     }
   }
 
+  /** Funding settlements of a reference venue (Binance), keyed by the matching OKX instrument; research only. */
+  saveRefFunding(instId: string, rows: { fundingTime: number; rate: number }[]): void {
+    const insert = this.db.prepare('INSERT OR REPLACE INTO ref_funding (inst_id, ts, rate) VALUES (?, ?, ?)');
+    this.db.exec('BEGIN');
+    try {
+      for (const r of rows) insert.run(instId, r.fundingTime, r.rate);
+      this.db.exec('COMMIT');
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+
+  refFunding(instId: string): { ts: number; rate: number }[] {
+    return this.db.prepare('SELECT ts, rate FROM ref_funding WHERE inst_id = ? ORDER BY ts').all(instId) as { ts: number; rate: number }[];
+  }
+
+  refFundingLast(instId: string): number | null {
+    return (this.db.prepare('SELECT MAX(ts) AS m FROM ref_funding WHERE inst_id = ?').get(instId) as { m: number | null }).m;
+  }
+
   range(instId: string): { min: number; max: number } | null {
     const r = this.db.prepare("SELECT MIN(ts) AS min, MAX(ts) AS max FROM history_candles WHERE inst_id = ? AND bar = '1H'").get(instId) as { min: number | null; max: number | null };
     return r.min === null || r.max === null ? null : { min: r.min, max: r.max };

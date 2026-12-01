@@ -159,6 +159,12 @@ const MIGRATIONS: string[] = [
      equity REAL NOT NULL,
      PRIMARY KEY (env, ts)
    ) WITHOUT ROWID;`,
+  `CREATE TABLE ref_funding (
+     inst_id TEXT NOT NULL,
+     ts INTEGER NOT NULL,
+     rate REAL NOT NULL,
+     PRIMARY KEY (inst_id, ts)
+   ) WITHOUT ROWID;`,
 ];
 
 const currentVersion = (db: DatabaseSync) => (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;

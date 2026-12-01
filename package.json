@@ -18,7 +18,9 @@
     "backtest:xs": "tsx scripts/run-xs-momentum.ts",
     "xs:report": "tsx scripts/xs-report.ts",
     "xs:rehearsal": "tsx scripts/xs-rehearsal.ts",
-    "demo:roundtrip": "tsx scripts/demo-order-roundtrip.ts"
+    "demo:roundtrip": "tsx scripts/demo-order-roundtrip.ts",
+    "funding:sync": "tsx scripts/sync-binance-funding.ts",
+    "backtest:funding": "tsx scripts/run-xs-funding.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
