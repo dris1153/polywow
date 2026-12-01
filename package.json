@@ -1,0 +1,41 @@
+{
+  "name": "polywow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"tsx watch src/server/main.ts\" \"vite\"",
+    "build": "vite build",
+    "start": "node --enable-source-maps --import tsx src/server/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "okx:smoke": "tsx scripts/okx-smoke-test.ts",
+    "history:sync": "tsx scripts/sync-history.ts",
+    "backtest": "tsx scripts/run-backtest.ts",
+    "backtest:xs": "tsx scripts/run-xs-momentum.ts",
+    "xs:report": "tsx scripts/xs-report.ts",
+    "xs:rehearsal": "tsx scripts/xs-rehearsal.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

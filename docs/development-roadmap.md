@@ -1,0 +1,14 @@
+# Development Roadmap
+
+Source of truth: `plans/261130-2340-okx-auto-trade/plan.md`.
+
+| Phase | Name | Status |
+|-------|------|--------|
+| 1 | Project Foundation | Completed (pending user review) |
+| 2 | OKX Client & Demo Toggle | Completed (pending review) |
+| 3 | Scanner, Signals & Decision Events | Completed (pending review) |
+| 4 | Backtester & Go/No-Go Gate | Completed; first strategy FAILS the gate (live blocked) |
+| 5 | AI Gate (Jev + LLM) | Pending |
+| 6 | Risk Engine & Execution | Pending |
+| 7 | Visual Dashboard | Pending |
+| 8 | XS Momentum Forward Test | In progress (demo executor built; first rebalance 2026-12-03 00:00 UTC) |
