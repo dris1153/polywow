@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Visual Dashboard"
-status: pending
+status: in-progress
 priority: P1
 effort: "2.5d"
 dependencies: [3, 4, 5, 6]  # can start on mock-free real data once phase 3 runs; pages for 4/5/6 added as they land
@@ -88,3 +88,8 @@ Server additions: WS candle relay for subscribed pair (subscribe on demand, unsu
 
 ## Next Steps
 Go-Live Checklist in [plan.md](./plan.md).
+
+## Build log (2026-12-01)
+Five pages (funnel, pair detail, positions & PnL, timeline, backtest & AI), header with env badge/switch, engine pill, Pause/Resume, Kill (type KILL), equity and status dots. Checked in headless Chrome at 1440x900 and 1024x768 against the real server with a scratch database (seeded with one synthetic cycle for the candidate cards) and against a copy of the real database (backtest page). `npm run typecheck` and `npm run build` are clean; every file is under 200 lines.
+- Deviations: no WebSocket topics beyond the existing `cycle` and `decision` ones; engine state, positions, equity and status are polled over REST (4-30 s); candles for the pair chart are polled every 10 s and patched incrementally; connection dots are WS feed, OKX clock sync age and AI keys (not per-channel OKX sockets); no OOS equity curve on the backtest page (the report stores no trade list), per-fold returns are shown instead; read-only routes (`/api/engine`, `/api/positions`, `/api/trades`, `/api/equity`) now exist even when EXECUTION=0, plus new `/api/status`.
+- Not checked: LIVE styling (red top border, badge) was not rendered; manual-confirm Approve/Reject buttons were not exercised against a real awaiting candidate; no component tests.

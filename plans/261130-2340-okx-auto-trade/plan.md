@@ -28,7 +28,7 @@ Context: [Brainstorm report](../reports/brainstorm-261130-okx-auto-trade.md) · 
 | 4 | [Backtester & Go/No-Go Gate](./phase-04-backtester-and-gate.md) | Completed (1H and 4H both FAIL) | 2d |
 | 5 | [AI Gate (Jev + LLM)](./phase-05-ai-gate-jev-and-llm.md) | Built, keys pending | 1.5d |
 | 6 | [Risk Engine & Execution](./phase-06-risk-engine-and-execution.md) | Built, soak pending | 2.5d |
-| 7 | [Visual Dashboard](./phase-07-visual-dashboard.md) | Pending | 2.5d |
+| 7 | [Visual Dashboard](./phase-07-visual-dashboard.md) | Built | 2.5d |
 | 8 | [XS Momentum Forward Test](./phase-08-xs-momentum-forward-test.md) | In progress (code built, review pending; arms 2026-12-03) | 2.5d + 14 months observation |
 
 Order: 1 → 2 → 3 → {4, 5, 7 can start in parallel once 3's `DecisionEvent` contract is fixed; 5's shadow tracker waits for 4's fill simulator} → 6 (live mode blocked until 4's gate PASS) → 7 finishes after 6.

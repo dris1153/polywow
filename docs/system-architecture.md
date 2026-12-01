@@ -19,7 +19,7 @@ src/server/ai/       AI gate on ranked candidates: Jev screen (parallel) then LL
 src/server/execution/ risk-checked entries (post-only + exchange-side SL/TP), position manager/reconciler, kill switch, engine controller (EXECUTION=1, starts paused)
 src/server/risk/     portfolio limits (pure)
 src/server/backtest/ history sync, fill simulator, portfolio simulator, walk-forward, gate (live trading requires a passing report for the current config hash)
-src/web/             React + Tailwind v4 UI
+src/web/             React + Tailwind v4 dashboard: lib/ (api, socket, hooks, formatting), state/ (store), components/, pages/ (funnel, pair, positions, timeline, backtest); hash router, Lightweight Charts v5
 src/shared/          types shared by server and web (added with the scanner phase)
 ```
 

@@ -33,10 +33,10 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         onChange={(e) => setPassword(e.target.value)}
         placeholder="Dashboard password"
         autoFocus
-        className="rounded border border-slate-700 bg-slate-900 px-3 py-2 outline-none focus:border-sky-500"
+        className="rounded border border-line bg-panel px-3 py-2 outline-none focus:border-accent"
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <button disabled={busy || !password} className="rounded bg-sky-600 px-3 py-2 font-medium hover:bg-sky-500 disabled:opacity-50">
+      {error && <p className="text-sm text-short">{error}</p>}
+      <button disabled={busy || !password} className="rounded bg-accent px-3 py-2 font-medium text-bg hover:brightness-110 disabled:opacity-50">
         Sign in
       </button>
     </form>

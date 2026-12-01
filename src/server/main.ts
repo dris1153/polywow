@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { aiRoutes } from './api/ai-routes';
 import { engineRoutes } from './api/engine-routes';
+import { statusRoutes } from './api/status-routes';
 import { TradeStore } from './db/trade-store';
 import { startExecution } from './execution/execution-service';
 import { createAiService } from './ai/ai-service';
@@ -39,7 +40,7 @@ async function boot(): Promise<void> {
   const trades = new TradeStore(db);
   const execution = config.executionEnabled ? startExecution(okx, trades, store, hub) : null;
   const { scheduler } = createScanEngine(okx, store, hub, ai, execution ? (summary) => execution.controller.onCandidates(summary) : undefined);
-  routes.push(...decisionRoutes({ store, scheduler, okx }), ...aiRoutes(ai.store, okx), ...engineRoutes(execution?.controller ?? null, trades, okx));
+  routes.push(...decisionRoutes({ store, scheduler, okx }), ...aiRoutes(ai.store, okx), ...engineRoutes(execution?.controller ?? null, trades, okx), ...statusRoutes(config, okx, scheduler));
 
   routes.push(...backtestRoutes(reports));
 
