@@ -66,7 +66,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
   if (sessionSecret.length < 32) problems.push('SESSION_SECRET must be at least 32 characters');
   if (sessionSecret && sessionSecret === dashboardPassword) problems.push('SESSION_SECRET must differ from DASHBOARD_PASSWORD');
 
-  const port = Number(env.PORT?.trim() || 3000);
+  const port = Number(env.PORT?.trim() || 3150);
   if (!Number.isInteger(port) || port < 1 || port > 65535) problems.push('PORT must be an integer 1-65535');
 
   const okxCredentials = {

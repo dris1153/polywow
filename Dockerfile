@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM node:24-slim
 WORKDIR /app
-ENV NODE_ENV=production DATA_DIR=/data PORT=3000
+ENV NODE_ENV=production DATA_DIR=/data PORT=3150
 COPY package.json package-lock.json ./
 # tsx is a runtime dependency: the TypeScript server runs directly, no separate server build step.
 RUN npm ci --omit=dev && npm cache clean --force
@@ -18,7 +18,7 @@ COPY --from=build /app/dist/web ./dist/web
 # Mount a persistent volume at /data in Coolify, otherwise SQLite state is lost on redeploy.
 RUN mkdir -p /data && chown node:node /data
 USER node
-EXPOSE 3000
+EXPOSE 3150
 HEALTHCHECK --interval=30s --timeout=3s CMD node -e "fetch('http://localhost:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # Direct node invocation so SIGTERM reaches main.ts and graceful shutdown runs.
 CMD ["node", "--enable-source-maps", "--import", "tsx", "src/server/main.ts"]

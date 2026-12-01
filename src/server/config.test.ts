@@ -12,7 +12,7 @@ const base = {
 describe('loadConfig', () => {
   it('applies defaults for a minimal valid demo env', () => {
     const cfg = loadConfig(base);
-    expect(cfg).toMatchObject({ okxEnv: 'demo', port: 3000, dataDir: './data', okxRestHost: 'https://openapi.okx.com' });
+    expect(cfg).toMatchObject({ okxEnv: 'demo', port: 3150, dataDir: './data', okxRestHost: 'https://openapi.okx.com' });
     expect(cfg.okxCredentials.live).toBeNull();
     expect(cfg.okxCredentials.demo).toEqual({ apiKey: 'k', apiSecret: 's', passphrase: 'p' });
   });

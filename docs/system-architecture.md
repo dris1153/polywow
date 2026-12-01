@@ -26,6 +26,6 @@ src/shared/          types shared by server and web (added with the scanner phas
 Rules
 - Demo vs live differ only in OKX REST header, WS host and API key set (see plan phase 2). Account-related tables carry an `env` column.
 - All `/api/*` and `/ws` require the session cookie. New routes are registered via `ApiRoute[]`.
-- Dev: `npm run dev` (server on :3000, Vite proxies `/api`, `/ws`). Prod: `npm run build && npm start`.
+- Dev: `npm run dev` (server on :3150, Vite proxies `/api`, `/ws`). Prod: `npm run build && npm start`.
 
 Plan: `plans/261130-2340-okx-auto-trade/plan.md`.
