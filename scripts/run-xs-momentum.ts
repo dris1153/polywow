@@ -1,4 +1,4 @@
-// npm run backtest:xs -- [--from 2026-12-03] [--universe real|demo]
+// npm run backtest:xs -- [--from 2026-12-03] [--to 2024-12-01] [--universe real|demo]
 // Pre-registered cross-sectional momentum; fixed rules, no grid. --from restricts the report to forward weeks.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -20,6 +20,9 @@ const flag = (name: string) => {
 const fromArg = flag('from');
 const forwardFrom = fromArg ? Date.parse(`${fromArg}T00:00:00Z`) : 0;
 if (Number.isNaN(forwardFrom)) throw new Error('--from must be YYYY-MM-DD');
+const toArg = flag('to');
+const until = toArg ? Date.parse(`${toArg}T00:00:00Z`) : Infinity;
+if (Number.isNaN(until)) throw new Error('--to must be YYYY-MM-DD');
 const universe = flag('universe') ?? 'real';
 if (universe !== 'real' && universe !== 'demo') throw new Error('--universe must be real or demo');
 
@@ -36,7 +39,7 @@ try {
   const tradable = universe === 'demo' ? await demoListed() : null;
   const pairs = loadXsPairs(history, tradable);
   const from = Math.min(...pairs.map((p) => p.candles[0]!.ts));
-  const to = Math.max(...pairs.map((p) => p.candles.at(-1)!.ts)) + 3_600_000;
+  const to = Math.min(until, Math.max(...pairs.map((p) => p.candles.at(-1)!.ts)) + 3_600_000);
 
   const periods = runXsMomentum(pairs, Math.max(from, forwardFrom), to);
   if (periods.length === 0) {
@@ -48,7 +51,7 @@ try {
   const gate = evaluateXsGate(periods);
 
   const configHash = createHash('sha256').update(JSON.stringify(xsConfig)).digest('hex').slice(0, 12);
-  console.log(`config ${configHash}, universe ${universe}${fromArg ? `, forward from ${fromArg}` : ''}`);
+  console.log(`config ${configHash}, universe ${universe}${fromArg ? `, from ${fromArg}` : ''}${toArg ? `, until ${toArg}` : ''}`);
   console.log(`${pairs.length} pairs, ${m.periods} weekly periods ${day(periods[0]!.startTs)} .. ${day(periods.at(-1)!.endTs)}`);
   console.log(`mean net ${pct(m.meanNet)}/wk (sd ${pct(m.stdNet)}), lower90 ${pct(m.lowerBound90)}, Sharpe ${m.sharpe.toFixed(2)}, total ${m.totalReturnPct.toFixed(1)}%, maxDD ${m.maxDrawdownPct.toFixed(1)}%, hit ${(m.hitRate * 100).toFixed(0)}%`);
   console.log(`long leg ${pct(m.avgLongGross)}/wk, short leg ${pct(m.avgShortGross)}/wk (gross), cost ${pct(m.avgCost)}/wk, legs traded ${m.avgTradedLegs.toFixed(1)}/wk, median eligible ${m.medianEligible}`);
