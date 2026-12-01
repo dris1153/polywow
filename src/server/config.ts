@@ -1,3 +1,5 @@
+import { LLM_PRICES, type AiMode } from './ai/ai-types';
+
 export type OkxEnv = 'demo' | 'live';
 
 export interface OkxCredentials {
@@ -12,6 +14,10 @@ export interface AppConfig {
   okxCredentials: Record<OkxEnv, OkxCredentials | null>;
   typesafeApiKey: string | null;
   anthropicApiKey: string | null;
+  aiGateMode: AiMode;
+  llmModel: string;
+  aiMaxLlmCallsPerDay: number;
+  aiMaxUsdPerDay: number;
   dashboardPassword: string;
   sessionSecret: string;
   dataDir: string;
@@ -70,6 +76,15 @@ export function loadConfig(env: Env = process.env): AppConfig {
     problems.push(`${p}_API_KEY, ${p}_API_SECRET and ${p}_PASSPHRASE are required when OKX_ENV=${okxEnv}`);
   }
 
+  const aiGateMode = (env.AI_GATE_MODE?.trim() || 'jev+llm') as AiMode;
+  if (!['off', 'jev', 'jev+llm'].includes(aiGateMode)) problems.push('AI_GATE_MODE must be "off", "jev" or "jev+llm"');
+  const llmModel = env.LLM_MODEL?.trim() || 'claude-sonnet-5-5';
+  if (!(llmModel in LLM_PRICES)) problems.push(`LLM_MODEL must be one of: ${Object.keys(LLM_PRICES).join(', ')}`);
+  const aiMaxLlmCallsPerDay = Number(env.AI_MAX_LLM_CALLS_PER_DAY?.trim() || 100);
+  if (!Number.isInteger(aiMaxLlmCallsPerDay) || aiMaxLlmCallsPerDay < 0) problems.push('AI_MAX_LLM_CALLS_PER_DAY must be a non-negative integer');
+  const aiMaxUsdPerDay = Number(env.AI_MAX_USD_PER_DAY?.trim() || 3);
+  if (!Number.isFinite(aiMaxUsdPerDay) || aiMaxUsdPerDay < 0) problems.push('AI_MAX_USD_PER_DAY must be a non-negative number');
+
   const okxRestHost = env.OKX_REST_HOST?.trim() || 'https://openapi.okx.com';
   if (!isOkxHttpsHost(okxRestHost)) problems.push('OKX_REST_HOST must be an https URL on an okx.com host');
 
@@ -81,6 +96,10 @@ export function loadConfig(env: Env = process.env): AppConfig {
     okxCredentials,
     typesafeApiKey: env.TYPESAFE_API_KEY?.trim() || null,
     anthropicApiKey: env.ANTHROPIC_API_KEY?.trim() || null,
+    aiGateMode,
+    llmModel,
+    aiMaxLlmCallsPerDay,
+    aiMaxUsdPerDay,
     dashboardPassword,
     sessionSecret,
     dataDir: env.DATA_DIR?.trim() || './data',

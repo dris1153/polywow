@@ -20,10 +20,11 @@
     "xs:rehearsal": "tsx scripts/xs-rehearsal.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "ws": "^8.23.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

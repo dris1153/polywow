@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { aiRoutes } from './api/ai-routes';
+import { createAiService } from './ai/ai-service';
 import { backtestRoutes } from './api/backtest-routes';
 import { decisionRoutes } from './api/decision-routes';
 import { BacktestReportStore, configHash, isLiveAllowed } from './backtest/backtest-gate';
@@ -30,8 +32,9 @@ async function boot(): Promise<void> {
   const hub = attachSocketHub(server, config.sessionSecret);
 
   const store = new DecisionEventStore(db);
-  const { scheduler } = createScanEngine(okx, store, hub);
-  routes.push(...decisionRoutes({ store, scheduler, okx }));
+  const ai = createAiService(config, db);
+  const { scheduler } = createScanEngine(okx, store, hub, ai);
+  routes.push(...decisionRoutes({ store, scheduler, okx }), ...aiRoutes(ai.store, okx));
 
   routes.push(...backtestRoutes(reports));
 

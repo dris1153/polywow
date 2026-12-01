@@ -15,6 +15,7 @@ src/server/okx/     OKX REST/WS clients, env switch hub (phase 2)
 src/server/strategy/ pure strategy: indicators, regime, setups, filters, scoring (reused by the backtester)
 src/server/market/   candle store (300-bar trailing window), liquid universe
 src/server/engine/   scan cycle, scheduler, engine wiring; every pair gets one DecisionEvent per stage
+src/server/ai/       AI gate on ranked candidates: Jev screen (parallel) then LLM review (sequential); fail-closed, cached per signal candle, daily budget, shadow outcomes
 src/server/risk/     portfolio limits (pure)
 src/server/backtest/ history sync, fill simulator, portfolio simulator, walk-forward, gate (live trading requires a passing report for the current config hash)
 src/web/             React + Tailwind v4 UI

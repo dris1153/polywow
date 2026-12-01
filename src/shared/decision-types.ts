@@ -33,6 +33,10 @@ export type ReasonCode =
   | 'HAS_POSITION' | 'PORTFOLIO_FULL' | 'TRADING_HALTED'
   // rank
   | 'RANKED' | 'SCORE_LOW' | 'NOT_TOP_N'
+  // ai gate: verdicts
+  | 'JEV_OK' | 'JEV_REJECT' | 'LLM_APPROVE' | 'LLM_REDUCE' | 'LLM_VETO'
+  // ai gate: fail-closed reasons (the AI stage could not give an answer, so there is no trade)
+  | 'AI_NOT_CONFIGURED' | 'AI_TIMEOUT' | 'AI_AUTH_ERROR' | 'AI_RATE_LIMITED' | 'AI_BAD_RESPONSE' | 'AI_ERROR' | 'AI_BUDGET_EXHAUSTED'
   // cycle level
   | 'CYCLE_STARTED' | 'CYCLE_FAILED';
 
@@ -71,6 +75,18 @@ export interface Candidate {
   candleTs: number;
 }
 
+/** What the AI gate decided for one ranked candidate; phase 6 trades only `approve` and `reduce`. */
+export interface AiReview {
+  instId: string;
+  direction: Direction;
+  decision: 'approve' | 'reduce' | 'reject';
+  /** 1 for approve, 0.5 for reduce, 0 for reject. */
+  sizeMultiplier: number;
+  /** Stage that made the decision. */
+  stage: 'jev' | 'llm';
+  reasonCode: ReasonCode;
+}
+
 export interface CycleSummary {
   cycleId: string;
   env: 'demo' | 'live';
@@ -84,4 +100,6 @@ export interface CycleSummary {
   dataErrors: number;
   stageCounts: Record<(typeof SCAN_STAGES)[number], { in: number; pass: number }>;
   candidates: Candidate[];
+  /** Present when the AI gate ran (AI_GATE_MODE is not "off"); one entry per candidate. */
+  aiReviews?: AiReview[];
 }

@@ -1,0 +1,32 @@
+{
+  "model": "jev-1.14.0",
+  "answers": {
+    "setup_quality": {
+      "type": "score",
+      "score": 3.53,
+      "confidence": 0.62,
+      "legend": {
+        "0": "The facts contradict a short trade",
+        "1": "The facts are mostly unfavourable",
+        "2": "The facts are mixed or neutral",
+        "3": "The facts are mostly favourable",
+        "4": "Textbook short setup, all facts aligned"
+      },
+      "probabilities": {
+        "0": 0,
+        "1": 0,
+        "2": 0.01,
+        "3": 0.44,
+        "4": 0.55
+      }
+    },
+    "contradiction": {
+      "type": "noul",
+      "noul": 0.19
+    }
+  },
+  "usage": {
+    "input_tokens": 524,
+    "output_tokens": 36
+  }
+}

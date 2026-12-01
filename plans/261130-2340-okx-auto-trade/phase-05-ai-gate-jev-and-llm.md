@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "AI Gate (Jev + LLM)"
-status: pending
+status: in-progress
 priority: P2
 effort: "1.5d"
 dependencies: [3, 4]  # 4 only for fill-simulator used by shadow tracker
@@ -81,3 +81,9 @@ System prompt essentials: "You are a risk reviewer. Default to approve. Veto onl
 
 ## Next Steps
 Phase 6 consumes approved candidates + size multiplier.
+
+## Build log (2026-12-01)
+Built and unit-tested (260 tests pass); not yet run against the real Jev/Anthropic APIs (no keys used so far).
+- Done: `ai-types`, `ai-state-builder`, `jev-gate-client`, `llm-review-client` (SDK, JSON-schema output, `effort: low`, no fallbacks: a refusal is just another fail-closed reject), `ai-gate`, `ai-service`, `shadow-outcome-tracker`, `ai-review-store` (migration 7), `ai-routes` (`/api/ai/reviews`, `/api/ai/stats`), config + `.env.example`, wiring in `scan-engine` (gate runs after the scan on ok cycles with candidates; events appended to the cycle; `CycleSummary.aiReviews`).
+- Deviations: the gate hooks in `scan-engine.ts`, not `scan-cycle.ts` (the cycle stays pure); `AI_GATE_MODE` defaults to `jev+llm` but a missing key rejects every candidate with `AI_NOT_CONFIGURED` instead of refusing to boot; cache and budget live in the DB (survive restarts); `LLM_MODEL` is limited to models with a known price.
+- Still open: (1) the real Jev response fixture needs `TYPESAFE_API_KEY` (tests use stubbed `fetch`); (2) one real LLM call to check the structured-output shape; (3) the >=50 resolved shadow records decision needs live candidates (none while the regime is bear/chop).

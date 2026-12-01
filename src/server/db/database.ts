@@ -92,6 +92,36 @@ const MIGRATIONS: string[] = [
      PRIMARY KEY (rebalance_id, clord_id)
    );`,
   'ALTER TABLE xs_fills ADD COLUMN venue_px REAL',
+  `CREATE TABLE ai_reviews (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     env TEXT NOT NULL CHECK (env IN ('demo','live')),
+     cycle_id TEXT NOT NULL,
+     inst_id TEXT NOT NULL,
+     direction TEXT NOT NULL,
+     candle_ts INTEGER NOT NULL,
+     mode TEXT NOT NULL,
+     created_at INTEGER NOT NULL,
+     outcome TEXT NOT NULL CHECK (outcome IN ('approve','reduce','veto','jev_reject','error','budget')),
+     stage TEXT NOT NULL,
+     reason_code TEXT NOT NULL,
+     size_multiplier REAL NOT NULL,
+     candidate_json TEXT NOT NULL,
+     jev_json TEXT,
+     llm_called INTEGER NOT NULL DEFAULT 0,
+     llm_prompt TEXT,
+     llm_json TEXT,
+     cost_usd REAL NOT NULL DEFAULT 0,
+     note TEXT
+   );
+   CREATE INDEX idx_ai_reviews_key ON ai_reviews (env, inst_id, candle_ts, direction);
+   CREATE INDEX idx_ai_reviews_day ON ai_reviews (env, created_at);
+   CREATE TABLE shadow_outcomes (
+     review_id INTEGER PRIMARY KEY,
+     resolved_at INTEGER NOT NULL,
+     filled INTEGER NOT NULL,
+     net_r REAL,
+     exit_reason TEXT
+   );`,
 ];
 
 const currentVersion = (db: DatabaseSync) => (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;

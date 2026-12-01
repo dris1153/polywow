@@ -26,7 +26,7 @@ Context: [Brainstorm report](../reports/brainstorm-261130-okx-auto-trade.md) · 
 | 2 | [OKX Client & Demo Toggle](./phase-02-okx-client-and-demo-toggle.md) | Completed | 2d |
 | 3 | [Scanner, Signals & Decision Events](./phase-03-scanner-signals-decision-events.md) | Completed | 2.5d |
 | 4 | [Backtester & Go/No-Go Gate](./phase-04-backtester-and-gate.md) | Completed (1H and 4H both FAIL) | 2d |
-| 5 | [AI Gate (Jev + LLM)](./phase-05-ai-gate-jev-and-llm.md) | Pending | 1.5d |
+| 5 | [AI Gate (Jev + LLM)](./phase-05-ai-gate-jev-and-llm.md) | Built, keys pending | 1.5d |
 | 6 | [Risk Engine & Execution](./phase-06-risk-engine-and-execution.md) | Pending | 2.5d |
 | 7 | [Visual Dashboard](./phase-07-visual-dashboard.md) | Pending | 2.5d |
 | 8 | [XS Momentum Forward Test](./phase-08-xs-momentum-forward-test.md) | In progress (code built, review pending; arms 2026-12-03) | 2.5d + 14 months observation |
