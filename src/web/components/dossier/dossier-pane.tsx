@@ -19,7 +19,7 @@ const HOUR_MS = 3_600_000;
 
 /** Right-hand detail pane: where one pair stopped in the selected cycle and why, with the chart, AI verdicts and the pair's own history. */
 export function DossierPane({ instId, onClose }: { instId: string; onClose: () => void }) {
-  const { summary, events } = useCycleView();
+  const { summary, events, live } = useCycleView();
   const candles = usePoll<{ candles: Candle[] }>(`/api/candles?instId=${instId}&bar=1H`, 10_000);
   const history = usePoll<DecisionEvent[]>(`/api/events?instId=${instId}&limit=500`, 30_000);
   const trades = usePoll<Trade[]>('/api/trades?limit=50', 15_000);
@@ -57,9 +57,14 @@ export function DossierPane({ instId, onClose }: { instId: string; onClose: () =
               {candidate && <span className={`ml-3 align-middle font-mono text-xs uppercase ${candidate.direction === 'long' ? 'text-long' : 'text-short'}`}>{candidate.direction}</span>}
             </h2>
           </div>
-          <button onClick={onClose} aria-label="Close dossier" className="rounded-md px-2 py-1 text-sm text-mute hover:bg-raised hover:text-ink max-sm:size-11">
-            ✕
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <a href={`#/compare?a=${instId}${summary && !live ? `&ac=${summary.cycleId}` : ''}`} className="rounded-md px-2 py-1 text-xs text-mute hover:bg-raised hover:text-ink max-sm:grid max-sm:min-h-11 max-sm:place-items-center">
+              Compare
+            </a>
+            <button onClick={onClose} aria-label="Close dossier" className="rounded-md px-2 py-1 text-sm text-mute hover:bg-raised hover:text-ink max-sm:size-11">
+              ✕
+            </button>
+          </div>
         </div>
         <p className="mt-3 text-sm">
           {trace.steps.every((s) => s.status === 'pending')

@@ -18,3 +18,6 @@ export const IconLog = () => (
 export const IconGate = () => (
   <Svg><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></Svg>
 );
+export const IconCompare = () => (
+  <Svg><path d="M9 4v16M15 4v16M4 8h5M15 16h5" /></Svg>
+);

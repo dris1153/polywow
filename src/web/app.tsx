@@ -4,6 +4,8 @@ import { AppShell } from './components/shell/app-shell';
 import { LoginForm } from './login-form';
 import { UNAUTHORIZED_EVENT } from './lib/api';
 import { useRoute } from './lib/hooks';
+import { useTheme } from './lib/theme';
+import { ComparePage } from './pages/compare-page';
 import { GatePage } from './pages/gate-page';
 import { LogPage } from './pages/log-page';
 import { PositionsPage } from './pages/positions-page';
@@ -48,11 +50,13 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
       {route.page === 'positions' && <PositionsPage />}
       {route.page === 'log' && <LogPage />}
       {route.page === 'gate' && <GatePage />}
+      {route.page === 'compare' && <ComparePage />}
     </AppShell>
   );
 }
 
 export function App() {
+  const theme = useTheme();
   const [auth, setAuth] = useState<AuthState>('checking');
 
   useEffect(() => {
@@ -76,7 +80,7 @@ export function App() {
     <DashboardProvider>
       <CycleViewProvider>
         <GameProvider>
-          <Shell onSignOut={logout} />
+          <Shell key={theme} onSignOut={logout} />
         </GameProvider>
       </CycleViewProvider>
     </DashboardProvider>

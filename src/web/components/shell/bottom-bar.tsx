@@ -9,6 +9,7 @@ import { EnvBadge, blockedReason } from '../env-switch';
 import { Button } from '../ui';
 import { NotifyToggle } from './notify-toggle';
 import { StatusDots } from './status-dots';
+import { ThemeToggle } from './theme-toggle';
 
 const TABS: { page: Route['page']; href: string; label: string; icon: ReactNode }[] = [
   { page: 'workspace', href: '#/', label: 'Home', icon: <IconFunnel /> },
@@ -49,9 +50,13 @@ export function BottomBar({ route, onSignOut, onPalette }: { route: Route; onSig
             </Button>
           </div>
           {blocked && <p className="-mt-2 text-xs text-faint">Environment switch: {blocked.toLowerCase()}.</p>}
+          <a href="#/compare" onClick={() => setMore(false)} className="grid min-h-11 place-items-center rounded-lg border border-line-strong text-sm font-medium">
+            Compare pairs or cycles
+          </a>
           <Button onClick={after(onPalette)}>Search or jump</Button>
           <GameHud />
           <NotifyToggle />
+          <ThemeToggle />
           <StatusDots />
           <button onClick={onSignOut} className="self-start text-sm text-faint hover:text-ink max-sm:min-h-11">
             Sign out

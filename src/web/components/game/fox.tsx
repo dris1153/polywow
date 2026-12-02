@@ -1,6 +1,8 @@
 import type { FoxMood } from '../../lib/game-state';
 
-const INK = 'var(--color-accent-ink)';
+// Fixed colours: the face stays cream and the features dark in both themes.
+const INK = '#1a1408';
+const FACE = '#f4ecdb';
 
 /** The mascot. One drawing; the mood only changes ears, eyes and small props. */
 export function Fox({ mood, size = 56 }: { mood: FoxMood; size?: number }) {
@@ -14,7 +16,7 @@ export function Fox({ mood, size = 56 }: { mood: FoxMood; size?: number }) {
         <path d="M54 8 L38 20 L54 34 Z" transform={sad ? 'rotate(14 46 24)' : undefined} />
       </g>
       <path d="M8 30 Q8 20 32 20 Q56 20 56 30 Q56 48 32 58 Q8 48 8 30 Z" fill="var(--color-accent)" />
-      <path d="M19 40 Q32 33 45 40 Q40 52 32 57 Q24 52 19 40 Z" fill="var(--color-ink)" />
+      <path d="M19 40 Q32 33 45 40 Q40 52 32 57 Q24 52 19 40 Z" fill={FACE} />
       <circle cx="32" cy="52" r="2.6" fill={INK} className={mood === 'sniffing' ? 'fox-sniff' : undefined} />
       {asleep ? (
         <g fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round">

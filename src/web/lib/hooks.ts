@@ -42,12 +42,12 @@ export function useNow(ms = 1000): number {
   return now;
 }
 
-export type Route = { page: 'workspace' } | { page: 'pair'; instId: string } | { page: 'positions' } | { page: 'log' } | { page: 'gate' };
+export type Route = { page: 'workspace' } | { page: 'pair'; instId: string } | { page: 'positions' } | { page: 'log' } | { page: 'gate' } | { page: 'compare' };
 
 export function parseRoute(hash: string): Route {
   const [, page, arg] = (hash.split('?')[0] ?? '').split('/');
   if (page === 'pair' && arg) return { page: 'pair', instId: decodeURIComponent(arg) };
-  if (page === 'positions' || page === 'log' || page === 'gate') return { page };
+  if (page === 'positions' || page === 'log' || page === 'gate' || page === 'compare') return { page };
   if (page === 'timeline') return { page: 'log' }; // old links
   if (page === 'backtest') return { page: 'gate' };
   return { page: 'workspace' };

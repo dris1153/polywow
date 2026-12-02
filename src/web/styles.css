@@ -20,6 +20,8 @@
   --color-veto: #e08a3c;
   --color-reject: #626874;
   --color-live: #ef4444;
+  --chart-ema50: #7aa2d6;
+  --chart-rsi: #a78bfa;
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -33,6 +35,29 @@
   --duration-base: 200ms;
   --duration-slow: 360ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Light theme: warm paper, the same champagne accent darkened to stay readable as text; contrast of text tokens >= 4.5:1 on bg and panel. */
+:root { color-scheme: dark; }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f6f3ec;
+  --color-panel: #fffdf8;
+  --color-raised: #efeae0;
+  --color-line: #e0d9ca;
+  --color-line-strong: #c9c0ac;
+  --color-ink: #1c1a16;
+  --color-mute: #5d5a52;
+  --color-faint: #6c685e;
+  --color-accent: #8a6a22;
+  --color-accent-ink: #fffaf0;
+  --color-long: #17803f;
+  --color-short: #c2392d;
+  --color-veto: #a35508;
+  --color-reject: #9a9ea8;
+  --color-live: #dc2626;
+  --chart-ema50: #3b6fb0;
+  --chart-rsi: #7c4ddb;
 }
 
 @layer base {

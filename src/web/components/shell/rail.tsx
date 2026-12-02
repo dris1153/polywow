@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
 import type { Route } from '../../lib/hooks';
-import { IconFunnel, IconGate, IconLog, IconWallet } from '../icons';
+import { IconCompare, IconFunnel, IconGate, IconLog, IconWallet } from '../icons';
 import { EnvBadge } from '../env-switch';
 import { GameHud } from '../game/game-hud';
 import { NotifyToggle } from './notify-toggle';
 import { StatusDots } from './status-dots';
+import { ThemeToggle } from './theme-toggle';
 
 const NAV: { page: Route['page']; href: string; label: string; icon: ReactNode }[] = [
   { page: 'workspace', href: '#/', label: 'Workspace', icon: <IconFunnel /> },
   { page: 'positions', href: '#/positions', label: 'Positions', icon: <IconWallet /> },
+  { page: 'compare', href: '#/compare', label: 'Compare', icon: <IconCompare /> },
   { page: 'log', href: '#/log', label: 'Log', icon: <IconLog /> },
   { page: 'gate', href: '#/gate', label: 'Gate', icon: <IconGate /> },
 ];
@@ -58,6 +60,7 @@ export function Rail({ route, onSignOut, onPalette }: { route: Route; onSignOut:
       <div className="mt-auto hidden flex-col gap-4 lg:flex lg:px-2">
         <GameHud />
         <NotifyToggle />
+        <ThemeToggle />
         <StatusDots />
         <button onClick={onSignOut} className="self-start text-xs text-faint hover:text-ink">
           Sign out

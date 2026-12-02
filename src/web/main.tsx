@@ -5,7 +5,10 @@ import '@fontsource-variable/geist-mono';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
+import { initTheme } from './lib/theme';
 import './styles.css';
+
+initTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

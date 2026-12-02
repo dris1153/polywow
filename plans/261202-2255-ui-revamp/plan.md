@@ -63,3 +63,6 @@ Order is strict: each phase leaves a working, deployable dashboard (the old page
 
 ## Next
 `/ck:cook d:\Workspace\Personal\Web\polywow\plans\261202-2255-ui-revamp\plan.md` (phase 1 first, user review between phases).
+
+## After v1 (2026-12-02)
+Light theme and compare-two-sides, built after the six phases at the user's request (sound stays out). Log: [post-v1-light-theme-compare.md](./post-v1-light-theme-compare.md). Status: built, awaiting review.

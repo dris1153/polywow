@@ -11,6 +11,7 @@ const TITLES: Record<Route['page'], string> = {
   positions: 'Positions',
   log: 'Log',
   gate: 'Licence gate',
+  compare: 'Compare',
 };
 
 /** Top strip: page title, the cycle scrubber on the workspace, then equity and the engine controls. */

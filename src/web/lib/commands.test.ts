@@ -11,6 +11,8 @@ const ctx = (over: Partial<CommandContext> = {}): CommandContext => ({
   openDialog: vi.fn(),
   notifications: false,
   setNotifications: vi.fn(),
+  theme: 'auto',
+  setTheme: vi.fn(),
   ...over,
 });
 const ids = (c: CommandContext) => buildCommands(c).map((x) => x.id);
@@ -86,5 +88,12 @@ describe('filterCommands', () => {
     cmd.run();
     expect(on.setNotifications).toHaveBeenCalledWith(true);
     expect(buildCommands(ctx({ notifications: true })).find((x) => x.id === 'notify')!.label).toBe('Turn notifications off');
+  });
+
+  it('offers the other two themes but not the current one', () => {
+    const c = ctx({ theme: 'dark' });
+    expect(ids(c).filter((i) => i.startsWith('theme:'))).toEqual(['theme:auto', 'theme:light']);
+    buildCommands(c).find((x) => x.id === 'theme:light')!.run();
+    expect(c.setTheme).toHaveBeenCalledWith('light');
   });
 });

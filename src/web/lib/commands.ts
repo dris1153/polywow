@@ -1,3 +1,4 @@
+import type { ThemePref } from './theme';
 import type { EngineStatus } from './types';
 
 export type CommandGroup = 'Go to' | 'Actions' | 'Pairs';
@@ -26,11 +27,14 @@ export interface CommandContext {
   notifications: boolean;
   /** Asks the browser for permission when turning on, so it may not end up on. */
   setNotifications(on: boolean): void;
+  theme: ThemePref;
+  setTheme(theme: ThemePref): void;
 }
 
 const PAGES: [string, string, string][] = [
   ['Workspace', '#/', 'home funnel cycle'],
   ['Positions', '#/positions', 'pnl equity trades open'],
+  ['Compare', '#/compare', 'versus side by side diff two pairs cycles'],
   ['Log', '#/log', 'timeline events history'],
   ['Licence gate', '#/gate', 'backtest ai live licence'],
 ];
@@ -49,6 +53,10 @@ export function buildCommands(ctx: CommandContext): Command[] {
   if (!ctx.live) out.push({ id: 'live', label: 'Back to the live cycle', group: 'Actions', keywords: 'latest now', run: () => ctx.navigate('#/') });
 
   out.push({ id: 'notify', label: ctx.notifications ? 'Turn notifications off' : 'Turn notifications on', group: 'Actions', keywords: 'alerts browser', hint: 'this tab only', run: () => ctx.setNotifications(!ctx.notifications) });
+
+  for (const [value, label] of [['auto', 'Follow the system theme'], ['dark', 'Use the dark theme'], ['light', 'Use the light theme']] as const) {
+    if (ctx.theme !== value) out.push({ id: `theme:${value}`, label, group: 'Actions', keywords: 'appearance colour mode', run: () => ctx.setTheme(value) });
+  }
 
   for (const id of ctx.pairs) out.push({ id: `pair:${id}`, label: id.replace('-USDT-SWAP', ''), group: 'Pairs', keywords: id, hint: 'open its dossier', run: () => ctx.navigate(`#/?pair=${id}`) });
   return out;
