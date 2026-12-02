@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react';
+import type { Route } from '../../lib/hooks';
+import { useDashboard } from '../../state/dashboard-store';
+import { Rail } from './rail';
+import { TopStrip } from './top-strip';
+
+/** LIVE is the only red surface: an inset frame around the whole app, plus the badge in the rail. */
+export function AppShell({ route, onSignOut, children }: { route: Route; onSignOut: () => void; children: ReactNode }) {
+  const { status } = useDashboard();
+  const live = status?.env === 'live';
+  return (
+    <div data-env={status?.env} className={`grid min-h-screen grid-cols-[4.5rem_1fr] lg:grid-cols-[14rem_1fr] ${live ? 'ring-[3px] ring-inset ring-live/80' : ''}`}>
+      <Rail route={route} onSignOut={onSignOut} />
+      <div className="min-w-0">
+        <TopStrip route={route} />
+        <main className="mx-auto max-w-[1600px] p-6">{children}</main>
+      </div>
+    </div>
+  );
+}

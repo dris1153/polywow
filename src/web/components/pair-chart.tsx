@@ -2,6 +2,7 @@ import { CandlestickSeries, ColorType, HistogramSeries, LineSeries, createChart,
 import { useEffect, useRef } from 'react';
 import { ema, rsi } from '../../server/strategy/indicators';
 import type { Candle } from '../../server/okx/okx-types';
+import { chartTheme, withAlpha } from '../lib/chart-theme';
 import type { SignalMarker } from '../lib/markers';
 
 export interface PriceLineSpec {
@@ -33,21 +34,22 @@ export function PairChart({ candles, markers, lines }: { candles: Candle[]; mark
 
   useEffect(() => {
     if (!host.current) return;
+    const th = chartTheme();
     const chart = createChart(host.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#8393a7', panes: { separatorColor: '#232f3e' } },
-      grid: { vertLines: { color: '#17212c' }, horzLines: { color: '#17212c' } },
-      rightPriceScale: { borderColor: '#232f3e' },
-      timeScale: { borderColor: '#232f3e', timeVisible: true },
+      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: th.text, fontFamily: 'Geist Mono Variable, ui-monospace, monospace', fontSize: 11, panes: { separatorColor: th.border } },
+      grid: { vertLines: { color: th.grid }, horzLines: { color: th.grid } },
+      rightPriceScale: { borderColor: th.border },
+      timeScale: { borderColor: th.border, timeVisible: true },
     });
-    const candleSeries = chart.addSeries(CandlestickSeries, { upColor: '#22c55e', downColor: '#f0524f', borderVisible: false, wickUpColor: '#22c55e', wickDownColor: '#f0524f' });
+    const candleSeries = chart.addSeries(CandlestickSeries, { upColor: th.up, downColor: th.down, borderVisible: false, wickUpColor: th.up, wickDownColor: th.down });
     const volume = chart.addSeries(HistogramSeries, { priceScaleId: 'volume', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     const line = (color: string, pane = 0) => chart.addSeries(LineSeries, { color, lineWidth: 1, lastValueVisible: false, priceLineVisible: false }, pane);
-    const rsiSeries = line('#a78bfa', 1);
-    rsiSeries.createPriceLine({ price: 70, color: '#5d6b7e', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
-    rsiSeries.createPriceLine({ price: 30, color: '#5d6b7e', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
-    h.current = { chart, candles: candleSeries, volume, ema20: line('#f5a524'), ema50: line('#60a5fa'), rsi: rsiSeries, markers: createSeriesMarkers(candleSeries, []), lines: [], firstTs: 0, count: 0 };
+    const rsiSeries = line(th.rsi, 1);
+    rsiSeries.createPriceLine({ price: 70, color: th.mute, lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
+    rsiSeries.createPriceLine({ price: 30, color: th.mute, lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
+    h.current = { chart, candles: candleSeries, volume, ema20: line(th.ema20), ema50: line(th.ema50), rsi: rsiSeries, markers: createSeriesMarkers(candleSeries, []), lines: [], firstTs: 0, count: 0 };
     chart.panes()[1]?.setHeight(110);
     return () => {
       chart.remove();
@@ -62,7 +64,7 @@ export function PairChart({ candles, markers, lines }: { candles: Candle[]; mark
     const closes = candles.map((c) => c.close);
     const data = {
       candle: candles.map((c) => ({ time: t(c.ts), open: c.open, high: c.high, low: c.low, close: c.close })),
-      volume: candles.map((c) => ({ time: t(c.ts), value: c.volQuote, color: c.close >= c.open ? '#22c55e40' : '#f0524f40' })),
+      volume: candles.map((c) => ({ time: t(c.ts), value: c.volQuote, color: withAlpha(c.close >= c.open ? chartTheme().up : chartTheme().down, 0.25) })),
       ema20: finite(times, ema(closes, 20)),
       ema50: finite(times, ema(closes, 50)),
       rsi: finite(times, rsi(closes, 14)),

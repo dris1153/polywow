@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HeaderBar } from './components/header-bar';
+import { AppShell } from './components/shell/app-shell';
 import { LoginForm } from './login-form';
 import { UNAUTHORIZED_EVENT } from './lib/api';
 import { useRoute } from './lib/hooks';
@@ -15,16 +15,13 @@ type AuthState = 'checking' | 'signedOut' | 'signedIn';
 function Shell({ onSignOut }: { onSignOut: () => void }) {
   const route = useRoute();
   return (
-    <div className="min-h-screen">
-      <HeaderBar route={route} onSignOut={onSignOut} />
-      <main className="mx-auto max-w-[1600px] p-5">
-        {route.page === 'funnel' && <FunnelPage />}
-        {route.page === 'pair' && <PairPage instId={route.instId} />}
-        {route.page === 'positions' && <PositionsPage />}
-        {route.page === 'timeline' && <TimelinePage />}
-        {route.page === 'backtest' && <BacktestPage />}
-      </main>
-    </div>
+    <AppShell route={route} onSignOut={onSignOut}>
+      {route.page === 'funnel' && <FunnelPage />}
+      {route.page === 'pair' && <PairPage instId={route.instId} />}
+      {route.page === 'positions' && <PositionsPage />}
+      {route.page === 'timeline' && <TimelinePage />}
+      {route.page === 'backtest' && <BacktestPage />}
+    </AppShell>
   );
 }
 

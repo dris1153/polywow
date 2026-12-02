@@ -25,20 +25,30 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto mt-32 flex w-80 flex-col gap-3">
-      <h1 className="text-xl font-semibold">Polywow</h1>
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="Dashboard password"
-        autoFocus
-        className="rounded border border-line bg-panel px-3 py-2 outline-none focus:border-accent"
-      />
-      {error && <p className="text-sm text-short">{error}</p>}
-      <button disabled={busy || !password} className="rounded bg-accent px-3 py-2 font-medium text-bg hover:brightness-110 disabled:opacity-50">
-        Sign in
-      </button>
-    </form>
+    <main className="grid min-h-screen place-items-center px-4">
+      <form onSubmit={submit} className="card glow-hover flex w-full max-w-sm flex-col gap-4 p-8">
+        <div>
+          <h1 className="display text-5xl leading-none">Polywow</h1>
+          <p className="label mt-3">Control room</p>
+        </div>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Dashboard password"
+          aria-label="Dashboard password"
+          autoFocus
+          className="rounded-lg border border-line-strong bg-bg px-3 py-2.5 outline-none focus:border-accent"
+        />
+        {error && (
+          <p role="alert" className="text-sm text-short">
+            {error}
+          </p>
+        )}
+        <button disabled={busy || !password} className="rounded-lg bg-accent px-3 py-2.5 font-medium text-accent-ink transition hover:brightness-110 disabled:opacity-40">
+          Enter
+        </button>
+      </form>
+    </main>
   );
 }

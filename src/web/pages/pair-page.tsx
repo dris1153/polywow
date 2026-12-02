@@ -4,6 +4,7 @@ import { EventFeed } from '../components/event-feed';
 import { PairChart, type PriceLineSpec } from '../components/pair-chart';
 import { ScoreBreakdownBars, ScoreRing } from '../components/score-breakdown-bars';
 import { Button, Chip, Empty, Panel } from '../components/ui';
+import { chartTheme } from '../lib/chart-theme';
 import { usePoll } from '../lib/hooks';
 import { signalMarkers } from '../lib/markers';
 import type { DecisionEvent, Trade } from '../lib/types';
@@ -30,10 +31,11 @@ export function PairPage({ instId }: { instId: string }) {
   const lines = useMemo<PriceLineSpec[]>(() => {
     const src = candidate ?? trade;
     if (!src) return [];
+    const t = chartTheme();
     return [
-      { price: src.entry, title: 'entry', color: '#e6edf3' },
-      { price: src.stopLoss, title: 'stop', color: '#f0524f' },
-      { price: src.takeProfit, title: 'target', color: '#22c55e' },
+      { price: src.entry, title: 'entry', color: t.ink },
+      { price: src.stopLoss, title: 'stop', color: t.down },
+      { price: src.takeProfit, title: 'target', color: t.up },
     ];
   }, [candidate, trade]);
 
@@ -91,7 +93,7 @@ export function PairPage({ instId }: { instId: string }) {
 function Legend() {
   return (
     <span className="hidden gap-3 text-xs text-mute md:flex">
-      <span><i className="mr-1 inline-block size-2 rounded-full bg-[#22c55e]" />ordered</span>
+      <span><i className="mr-1 inline-block size-2 rounded-full bg-long" />ordered</span>
       <span><i className="mr-1 inline-block size-2 rounded-full bg-accent" />approved</span>
       <span><i className="mr-1 inline-block size-2 rounded-full bg-veto" />AI veto</span>
       <span><i className="mr-1 inline-block size-2 rounded-full bg-short" />risk reject</span>

@@ -1,5 +1,6 @@
 import { AreaSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type UTCTimestamp } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
+import { chartTheme, withAlpha } from '../lib/chart-theme';
 
 export function EquityChart({ points }: { points: { ts: number; equity: number }[] }) {
   const host = useRef<HTMLDivElement>(null);
@@ -7,14 +8,15 @@ export function EquityChart({ points }: { points: { ts: number; equity: number }
 
   useEffect(() => {
     if (!host.current) return;
+    const th = chartTheme();
     const chart = createChart(host.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#8393a7' },
-      grid: { vertLines: { visible: false }, horzLines: { color: '#17212c' } },
-      rightPriceScale: { borderColor: '#232f3e' },
-      timeScale: { borderColor: '#232f3e', timeVisible: true },
+      layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: th.text, fontFamily: 'Geist Mono Variable, ui-monospace, monospace', fontSize: 11 },
+      grid: { vertLines: { visible: false }, horzLines: { color: th.grid } },
+      rightPriceScale: { borderColor: th.border },
+      timeScale: { borderColor: th.border, timeVisible: true },
     });
-    series.current = { chart, area: chart.addSeries(AreaSeries, { lineColor: '#2dd4bf', topColor: '#2dd4bf55', bottomColor: '#2dd4bf05', lineWidth: 2 }) };
+    series.current = { chart, area: chart.addSeries(AreaSeries, { lineColor: th.accent, topColor: withAlpha(th.accent, 0.3), bottomColor: withAlpha(th.accent, 0.02), lineWidth: 2 }) };
     return () => {
       chart.remove();
       series.current = null;
