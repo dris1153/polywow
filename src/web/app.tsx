@@ -4,10 +4,11 @@ import { LoginForm } from './login-form';
 import { UNAUTHORIZED_EVENT } from './lib/api';
 import { useRoute } from './lib/hooks';
 import { BacktestPage } from './pages/backtest-page';
-import { FunnelPage } from './pages/funnel-page';
 import { PairPage } from './pages/pair-page';
 import { PositionsPage } from './pages/positions-page';
 import { TimelinePage } from './pages/timeline-page';
+import { WorkspacePage } from './pages/workspace-page';
+import { CycleViewProvider } from './state/cycle-store';
 import { DashboardProvider } from './state/dashboard-store';
 
 type AuthState = 'checking' | 'signedOut' | 'signedIn';
@@ -16,7 +17,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
   const route = useRoute();
   return (
     <AppShell route={route} onSignOut={onSignOut}>
-      {route.page === 'funnel' && <FunnelPage />}
+      {route.page === 'funnel' && <WorkspacePage />}
       {route.page === 'pair' && <PairPage instId={route.instId} />}
       {route.page === 'positions' && <PositionsPage />}
       {route.page === 'timeline' && <TimelinePage />}
@@ -47,7 +48,9 @@ export function App() {
 
   return (
     <DashboardProvider>
-      <Shell onSignOut={logout} />
+      <CycleViewProvider>
+        <Shell onSignOut={logout} />
+      </CycleViewProvider>
     </DashboardProvider>
   );
 }

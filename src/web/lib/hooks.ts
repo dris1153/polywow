@@ -45,10 +45,33 @@ export function useNow(ms = 1000): number {
 export type Route = { page: 'funnel' } | { page: 'pair'; instId: string } | { page: 'positions' } | { page: 'timeline' } | { page: 'backtest' };
 
 export function parseRoute(hash: string): Route {
-  const [, page, arg] = hash.split('/');
+  const [, page, arg] = (hash.split('?')[0] ?? '').split('/');
   if (page === 'pair' && arg) return { page: 'pair', instId: decodeURIComponent(arg) };
   if (page === 'positions' || page === 'timeline' || page === 'backtest') return { page };
   return { page: 'funnel' };
+}
+
+/** Query part of the hash (`#/?cycle=ID&pair=X`), re-read on every navigation. */
+export function useHashQuery(): URLSearchParams {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return new URLSearchParams(hash.split('?')[1] ?? '');
+}
+
+/** Sets or clears query keys in the hash without changing the page path. */
+export function setHashQuery(changes: Record<string, string | null>): void {
+  const [path = '#/', query = ''] = location.hash.split('?');
+  const q = new URLSearchParams(query);
+  for (const [k, v] of Object.entries(changes)) {
+    if (v === null) q.delete(k);
+    else q.set(k, v);
+  }
+  const text = q.toString();
+  location.hash = `${path || '#/'}${text ? `?${text}` : ''}`;
 }
 
 export function useRoute(): Route {

@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Workspace: funnel, cycle scrubber, pair list"
-status: pending
+status: in-progress
 priority: P2
 effort: "1d"
 dependencies: [1]
@@ -50,3 +50,12 @@ The new home: a hero verdict, a funnel strip, a cycle scrubber and a filterable 
 - State complexity: one store keyed by `cycleId`; no duplicate fetch logic in components.
 - Retention (30 days) means very old cycles disappear: scrubber shows only what exists.
 - Large lists: cap and virtualise rather than adding a heavy table library.
+
+## Build log (2026-12-02)
+Built and checked in headless Chrome against a scratch server running on a copy of the real database (22 real cycles of ~230 events each) plus one seeded candidate cycle for the card layout. typecheck, 323 tests and build clean; no file over 200 lines.
+- Router: query params in the hash (`#/?cycle=ID&stage=liquidity&reason=LOW_VOLUME&pair=ETH-USDT-SWAP`); `parseRoute` strips the query; `setHashQuery` helper.
+- State: `CycleViewProvider` (URL is the source of truth; no `cycle` param = live, follows the WebSocket; past cycles fetched once and cached; the list refreshes when a new cycle arrives).
+- UI: cycle scrubber in the top strip (ticks coloured by candidates / data errors / failure, arrow keys, End = live), hero verdict with an honest health ring (Healthy / Degraded / Failed with the reason, no invented score), funnel strip with "N dropped" and "vs prev" for scan stages, reason chips of the selected stage, filterable pair list (pages of 60), dossier placeholder, candidate cards kept for the selected cycle (approve/reject only live).
+- Checked: stage 2 of the latest real cycle shows 85 dropped and its reason chips sum to 85 (72 + 13); scrubbing changes numbers and survives a reload; ArrowRight steps to the next cycle; clicking a pair writes `pair=` to the URL; scrub plus render about 90 ms.
+- Deviations: "vs prev" only for the six scan stages (their counts are in the cycle summaries; AI/risk/order counts would need the previous cycle's events); the scrubber lists the latest 200 cycles, older ones (up to the 30-day retention) are not reachable yet; the page title is still "Funnel" and the old `#/pair/:id` page stays until phase 3.
+- Note: the scanner reads the market of the active environment, so on demo it ranks only the ~106 instruments the demo market lists (not the 500+ of the real market); that is existing behaviour, not a regression.
