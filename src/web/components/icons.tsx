@@ -9,9 +9,6 @@ const Svg = ({ children, ...p }: SVGProps<SVGSVGElement> & { children: ReactNode
 export const IconFunnel = () => (
   <Svg><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z" /></Svg>
 );
-export const IconPair = () => (
-  <Svg><path d="M4 18V9M10 18V5M16 18v-6M22 18H2" /></Svg>
-);
 export const IconWallet = () => (
   <Svg><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z" /><circle cx="16.5" cy="13.5" r="1" /></Svg>
 );

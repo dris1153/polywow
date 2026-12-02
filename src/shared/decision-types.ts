@@ -48,6 +48,14 @@ export type ReasonCode =
 
 export type Metrics = Record<string, number | string | boolean | null>;
 
+export type CheckUnit = 'usd' | 'pct' | 'atr' | 'days' | 'score' | 'rank';
+
+/**
+ * The numeric check behind a pass or reject: `value` must be >= `threshold` (kind 'min') or <= it (kind 'max').
+ * Events spread this into their metrics so the UI can draw value-versus-threshold without parsing text.
+ */
+export const check = (value: number, threshold: number, kind: 'min' | 'max', unit: CheckUnit) => ({ value, threshold, kind, unit });
+
 export interface DecisionEvent {
   id: string;
   cycleId: string;

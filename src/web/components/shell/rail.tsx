@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import type { Route } from '../../lib/hooks';
-import { IconFunnel, IconGate, IconLog, IconPair, IconWallet } from '../icons';
+import { IconFunnel, IconGate, IconLog, IconWallet } from '../icons';
 import { EnvBadge } from '../env-switch';
 import { StatusDots } from './status-dots';
 
 const NAV: { page: Route['page']; href: string; label: string; icon: ReactNode }[] = [
   { page: 'funnel', href: '#/', label: 'Funnel', icon: <IconFunnel /> },
-  { page: 'pair', href: '#/pair/BTC-USDT-SWAP', label: 'Pair', icon: <IconPair /> },
   { page: 'positions', href: '#/positions', label: 'Positions', icon: <IconWallet /> },
   { page: 'timeline', href: '#/timeline', label: 'Timeline', icon: <IconLog /> },
   { page: 'backtest', href: '#/backtest', label: 'Backtest & AI', icon: <IconGate /> },

@@ -30,8 +30,8 @@ Context: [Brainstorm report](../reports/brainstorm-261202-ui-revamp.md) (decisio
 | Phase | Name | Status | Effort |
 |-------|------|--------|--------|
 | 1 | [Design system and shell](./phase-01-design-system-and-shell.md) | Completed (committed) | 1d |
-| 2 | [Workspace: funnel, cycle scrubber, pair list](./phase-02-workspace-funnel-scrubber-list.md) | Built, awaiting review | 1d |
-| 3 | [Pair dossier and why-trace](./phase-03-pair-dossier-why-trace.md) | Pending | 1d |
+| 2 | [Workspace: funnel, cycle scrubber, pair list](./phase-02-workspace-funnel-scrubber-list.md) | Completed (committed) | 1d |
+| 3 | [Pair dossier and why-trace](./phase-03-pair-dossier-why-trace.md) | Built, awaiting review | 1d |
 | 4 | [Positions, log, gate, command palette](./phase-04-positions-log-gate-palette.md) | Pending | 1d |
 | 5 | [Game HUD, mascot, microcopy, motion](./phase-05-game-hud-mascot-motion.md) | Pending | 0.5d |
 | 6 | [Responsive phone view and notifications](./phase-06-responsive-and-notifications.md) | Pending | 0.5d |

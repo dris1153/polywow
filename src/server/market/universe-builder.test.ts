@@ -54,6 +54,18 @@ describe('buildLiquidUniverse', () => {
     expect(rec.counts.liquidity.in).toBe(rec.counts.universe.pass);
   });
 
+  it('records the value and threshold behind each rejection so the UI can draw the check', () => {
+    const instruments = [inst('NEW-USDT-SWAP', { listTime: NOW - 5 * DAY }), inst('THIN-USDT-SWAP'), inst('WIDE-USDT-SWAP'), inst('OK-USDT-SWAP'), inst('LOW-USDT-SWAP')];
+    const tickers = [tick('NEW-USDT-SWAP'), tick('THIN-USDT-SWAP', { volContracts24h: 100_000 }), tick('WIDE-USDT-SWAP', { bidPx: 9.9, askPx: 10.1 }), tick('OK-USDT-SWAP'), tick('LOW-USDT-SWAP', { volContracts24h: 600_000 })];
+    const { rec } = run(instruments, tickers, 1);
+    const metrics = (id: string, stage: string) => rec.events.find((e) => e.instId === id && e.stage === stage)!.metrics;
+    expect(metrics('NEW-USDT-SWAP', 'universe')).toMatchObject({ value: 5, threshold: cfg.universe.minListedDays, kind: 'min', unit: 'days' });
+    expect(metrics('THIN-USDT-SWAP', 'liquidity')).toMatchObject({ value: 100_000 * 10, threshold: cfg.liquidity.minQuoteVolUsd24h, kind: 'min', unit: 'usd' });
+    expect(metrics('WIDE-USDT-SWAP', 'liquidity')).toMatchObject({ threshold: cfg.liquidity.maxSpreadPct, kind: 'max', unit: 'pct' });
+    expect(metrics('OK-USDT-SWAP', 'liquidity')).toMatchObject({ threshold: cfg.liquidity.minQuoteVolUsd24h, kind: 'min', unit: 'usd', volumeRank: 1 });
+    expect(metrics('LOW-USDT-SWAP', 'liquidity')).toMatchObject({ value: 2, threshold: 1, kind: 'max', unit: 'rank' }); // outside the top 1
+  });
+
   it('computes quote volume as contracts x ctVal x price and ranks by it', () => {
     const instruments = [inst('A-USDT-SWAP', { ctVal: 0.01 }), inst('B-USDT-SWAP'), inst('C-USDT-SWAP')];
     const tickers = [

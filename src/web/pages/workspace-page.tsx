@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Stage } from '../../shared/decision-types';
 import { CandidateCard } from '../components/candidate-card';
-import { DossierPlaceholder } from '../components/workspace/dossier-placeholder';
+import { DossierPane } from '../components/dossier/dossier-pane';
 import { FunnelStrip } from '../components/workspace/funnel-strip';
 import { HeroVerdict } from '../components/workspace/hero-verdict';
 import { PairList } from '../components/workspace/pair-list';
@@ -40,7 +40,7 @@ export function WorkspacePage() {
           ))}
         </section>
       )}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
         <PairList
           rows={shown}
           total={rows.length}
@@ -52,7 +52,14 @@ export function WorkspacePage() {
           selected={pair}
           onSelect={(id) => setHashQuery({ pair: pair === id ? null : id })}
         />
-        <DossierPlaceholder row={rows.find((r) => r.instId === pair) ?? null} />
+        {pair ? (
+          <DossierPane key={pair} instId={pair} onClose={() => setHashQuery({ pair: null })} />
+        ) : (
+          <div className="card px-6 py-12 text-center">
+            <p className="display text-3xl">Pick a pair</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-mute">Choose one from the list to see, check by check, where it stopped in this cycle and why.</p>
+          </div>
+        )}
       </div>
     </div>
   );

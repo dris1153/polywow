@@ -42,6 +42,20 @@ describe('applyFilters', () => {
   });
 });
 
+describe('applyFilters metrics', () => {
+  const metricsOf = (ctx: Partial<FilterContext>, filters = cfg.filters) => applyFilters(setup, { ...base, ...ctx }, filters)!.metrics;
+
+  it('carry the value, the violated threshold and its direction', () => {
+    expect(metricsOf({ fundingRate: 0.0006 })).toMatchObject({ value: 0.06, threshold: cfg.filters.maxFundingPct, kind: 'max', unit: 'pct' });
+    expect(metricsOf({}, { ...cfg.filters, minAtrPct1h: 50 })).toMatchObject({ threshold: 50, kind: 'min', unit: 'pct' });
+    expect(metricsOf({}, { ...cfg.filters, maxExtensionAtr: 0.0001 })).toMatchObject({ threshold: 0.0001, kind: 'max', unit: 'atr' });
+    const tooClose = metricsOf({}, { ...cfg.filters, minRiskAtr: 99 });
+    const tooFar = metricsOf({}, { ...cfg.filters, maxRiskAtr: 0.0001 });
+    expect(tooClose).toMatchObject({ threshold: 99, kind: 'min', unit: 'atr' });
+    expect(tooFar).toMatchObject({ threshold: 0.0001, kind: 'max', unit: 'atr' });
+  });
+});
+
 describe('scoreSetup', () => {
   const score = (over: Partial<Parameters<typeof scoreSetup>[1]> = {}) =>
     scoreSetup(setup, { pair, index, regime: 'bull', fundingRate: 0, oiChangePct: null, ...over });

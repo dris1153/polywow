@@ -48,17 +48,19 @@ export function PairList({ rows, total, filter, onFilter, selected, onSelect }: 
               <button
                 onClick={() => onSelect(r.instId)}
                 aria-pressed={selected === r.instId}
-                className={`grid w-full grid-cols-[minmax(0,1.2fr)_5.5rem_minmax(0,1.6fr)_3rem] items-center gap-3 px-4 py-2 text-left text-sm transition-colors duration-[var(--duration-fast)] hover:bg-raised/70 ${selected === r.instId ? 'bg-raised shadow-[inset_2px_0_0_var(--color-accent)]' : ''}`}
+                className={`flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm transition-colors duration-[var(--duration-fast)] hover:bg-raised/70 ${selected === r.instId ? 'bg-raised shadow-[inset_2px_0_0_var(--color-accent)]' : ''}`}
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="truncate font-medium">{r.instId.replace('-USDT-SWAP', '')}</span>
-                  {r.direction && <span className={`font-mono text-[10px] uppercase ${r.direction === 'long' ? 'text-long' : 'text-short'}`}>{r.direction}</span>}
-                </span>
-                <span className="label">{STAGE_LABEL[r.stage]}</span>
                 <span className="min-w-0">
-                  <Chip tone={r.tone}>{reasonLabel(r.reasonCode)}</Chip>
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium">{r.instId.replace('-USDT-SWAP', '')}</span>
+                    {r.direction && <span className={`font-mono text-[10px] uppercase ${r.direction === 'long' ? 'text-long' : 'text-short'}`}>{r.direction}</span>}
+                  </span>
+                  <span className="label !text-[10px]">{STAGE_LABEL[r.stage]}</span>
                 </span>
-                <span className="num text-right text-mute">{r.score === null ? '' : Math.round(r.score)}</span>
+                <span className="flex shrink-0 items-center gap-3">
+                  <Chip tone={r.tone}>{reasonLabel(r.reasonCode)}</Chip>
+                  <span className="num w-7 text-right text-mute">{r.score === null ? '' : Math.round(r.score)}</span>
+                </span>
               </button>
             </li>
           ))}

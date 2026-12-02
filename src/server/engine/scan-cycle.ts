@@ -1,4 +1,4 @@
-import type { Candidate, CycleSummary, Regime } from '../../shared/decision-types';
+import { check, type Candidate, type CycleSummary, type Regime } from '../../shared/decision-types';
 import type { CandlePort, CandleStore } from '../market/candle-store';
 import { buildLiquidUniverse, type LiquidInstrument } from '../market/universe-builder';
 import type { FundingRate, Instrument, OpenInterest, Ticker } from '../okx/okx-types';
@@ -170,7 +170,7 @@ async function scanPairs(deps: ScanDeps, rec: CycleRecorder, liquid: LiquidInstr
 
   const ranked: Candidate[] = [];
   for (const c of scored) {
-    const metrics = { score: c.score, ...c.scoreBreakdown };
+    const metrics = { score: c.score, ...c.scoreBreakdown, ...check(c.score, config.rank.minScore, 'min', 'score') };
     if (c.score < config.rank.minScore) rec.reject('rank', c.instId, 'SCORE_LOW', `Score ${c.score} is below ${config.rank.minScore}`, metrics);
     else if (ranked.length >= config.rank.topN) rec.reject('rank', c.instId, 'NOT_TOP_N', `Score ${c.score} is outside the top ${config.rank.topN}`, metrics);
     else {

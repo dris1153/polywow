@@ -28,7 +28,7 @@ interface Handles {
 }
 
 /** Candles with EMA20/50 and volume in the main pane, RSI(14) in a second pane, signal markers and entry/stop/target lines. */
-export function PairChart({ candles, markers, lines }: { candles: Candle[]; markers: SignalMarker[]; lines: PriceLineSpec[] }) {
+export function PairChart({ candles, markers, lines, focusTs, height = 440 }: { candles: Candle[]; markers: SignalMarker[]; lines: PriceLineSpec[]; /** Open time of a candle to highlight (the signal candle of the cycle being inspected). */ focusTs?: number; height?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const h = useRef<Handles | null>(null);
 
@@ -88,10 +88,10 @@ export function PairChart({ candles, markers, lines }: { candles: Candle[]; mark
   }, [candles]);
 
   useEffect(() => {
-    h.current?.markers.setMarkers(
-      markers.map((m) => ({ time: t(m.candleTs), position: m.direction === 'long' ? ('belowBar' as const) : ('aboveBar' as const), shape: m.direction === 'long' ? ('arrowUp' as const) : ('arrowDown' as const), color: m.color, text: '' })),
-    );
-  }, [markers, candles]);
+    const own = markers.map((m) => ({ time: t(m.candleTs), position: m.direction === 'long' ? ('belowBar' as const) : ('aboveBar' as const), shape: m.direction === 'long' ? ('arrowUp' as const) : ('arrowDown' as const), color: m.color, text: '' }));
+    const focus = focusTs === undefined || candles.every((c) => c.ts !== focusTs) ? [] : [{ time: t(focusTs), position: 'inBar' as const, shape: 'circle' as const, color: chartTheme().accent, text: 'cycle' }];
+    h.current?.markers.setMarkers([...own, ...focus].sort((a, b) => Number(a.time) - Number(b.time)));
+  }, [markers, candles, focusTs]);
 
   useEffect(() => {
     const s = h.current;
@@ -100,5 +100,5 @@ export function PairChart({ candles, markers, lines }: { candles: Candle[]; mark
     s.lines = lines.map((l) => s.candles.createPriceLine({ price: l.price, color: l.color, lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: l.title }));
   }, [lines]);
 
-  return <div ref={host} className="h-[520px] w-full" />;
+  return <div ref={host} style={{ height }} className="w-full" />;
 }
