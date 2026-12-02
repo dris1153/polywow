@@ -1,7 +1,8 @@
 import { fmtDateTime } from '../lib/format';
 import { reasonLabel, toneOf } from '../lib/reasons';
 import type { DecisionEvent } from '../lib/types';
-import { Chip, Empty } from './ui';
+import { EmptyFox } from './game/empty-fox';
+import { Chip } from './ui';
 
 interface Props {
   events: DecisionEvent[];
@@ -13,7 +14,7 @@ interface Props {
 
 /** Newest-first list of decisions. */
 export function EventFeed({ events, showInst = true, cycleHref }: Props) {
-  if (events.length === 0) return <Empty>No events yet.</Empty>;
+  if (events.length === 0) return <EmptyFox line="log" />;
   if (!showInst) {
     // Narrow column (dossier): time, stage and reason on one line, the explanation under it.
     return (

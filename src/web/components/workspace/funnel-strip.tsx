@@ -3,6 +3,7 @@ import { STAGE_LABEL, type ReasonGroup, type StageStat } from '../../lib/funnel'
 import { reasonLabel } from '../../lib/reasons';
 import type { CycleSummary } from '../../lib/types';
 import { Chip } from '../ui';
+import { NumberTick } from '../number-tick';
 
 interface Props {
   stats: StageStat[];
@@ -42,7 +43,7 @@ export function FunnelStrip({ stats, previous, selected, scanning, onSelect, rea
                 <span className="label whitespace-nowrap !tracking-[0.08em]">
                   {i + 1} {STAGE_LABEL[s.stage]}
                 </span>
-                <span className={`num text-2xl leading-none font-medium ${isStop ? 'text-veto' : ''}`}>{empty ? '-' : s.pass}</span>
+                <span className={`num text-2xl leading-none font-medium ${isStop ? 'text-veto' : ''}`}>{empty ? '-' : <NumberTick value={s.pass} />}</span>
                 <span className="text-xs whitespace-nowrap text-mute">{empty ? 'not reached' : dropped > 0 ? `${dropped} dropped` : 'none dropped'}</span>
                 <span className="num h-4 text-[11px] text-faint">{delta === null || delta === 0 ? '' : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} vs prev`}</span>
                 <span className="h-1 rounded bg-line">

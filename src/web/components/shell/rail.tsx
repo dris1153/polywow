@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Route } from '../../lib/hooks';
 import { IconFunnel, IconGate, IconLog, IconWallet } from '../icons';
 import { EnvBadge } from '../env-switch';
+import { GameHud } from '../game/game-hud';
 import { StatusDots } from './status-dots';
 
 const NAV: { page: Route['page']; href: string; label: string; icon: ReactNode }[] = [
@@ -53,7 +54,8 @@ export function Rail({ route, onSignOut, onPalette }: { route: Route; onSignOut:
           );
         })}
       </nav>
-      <div className="mt-auto hidden flex-col gap-3 lg:flex lg:px-2">
+      <div className="mt-auto hidden flex-col gap-4 lg:flex lg:px-2">
+        <GameHud />
         <StatusDots />
         <button onClick={onSignOut} className="self-start text-xs text-faint hover:text-ink">
           Sign out

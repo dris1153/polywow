@@ -1,10 +1,12 @@
 import { AiValueCard } from '../components/ai-value-card';
+import { Badges } from '../components/game/badges';
 import { LicenceHeader } from '../components/gate/licence-header';
 import { Stat } from '../components/stat';
 import { Chip, Panel } from '../components/ui';
 import { fmtPct } from '../lib/format';
 import { usePoll } from '../lib/hooks';
 import type { BacktestReport, GateInfo } from '../lib/types';
+import { useGame } from '../state/game-store';
 
 const day = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 
@@ -15,10 +17,12 @@ export function GatePage() {
   const folds = report?.walkForward.folds ?? [];
   const worst = Math.max(1, ...folds.map((f) => Math.abs(f.defaultTest.totalReturnPct)));
   const m = report?.walkForward.pooledDefault;
+  const { badges } = useGame();
 
   return (
     <div className="space-y-4">
       <LicenceHeader gate={gate.data} report={report} />
+      <Badges badges={badges} />
       {report && m && (
         <>
           <section className="card p-5">

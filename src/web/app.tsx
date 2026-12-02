@@ -10,6 +10,7 @@ import { PositionsPage } from './pages/positions-page';
 import { WorkspacePage } from './pages/workspace-page';
 import { CycleViewProvider } from './state/cycle-store';
 import { DashboardProvider } from './state/dashboard-store';
+import { GameProvider } from './state/game-store';
 
 type AuthState = 'checking' | 'signedOut' | 'signedIn';
 
@@ -74,7 +75,9 @@ export function App() {
   return (
     <DashboardProvider>
       <CycleViewProvider>
-        <Shell onSignOut={logout} />
+        <GameProvider>
+          <Shell onSignOut={logout} />
+        </GameProvider>
       </CycleViewProvider>
     </DashboardProvider>
   );

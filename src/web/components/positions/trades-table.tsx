@@ -1,6 +1,7 @@
 import { fmtDateTime, fmtR, fmtUsd } from '../../lib/format';
 import type { Trade } from '../../lib/types';
-import { Chip, Empty, Panel } from '../ui';
+import { EmptyFox } from '../game/empty-fox';
+import { Chip, Panel } from '../ui';
 
 const STATUS_TONE = { closed: 'info', open: 'pass', pending: 'veto', expired: 'reject', failed: 'error' } as const;
 
@@ -11,7 +12,7 @@ export function TradesTable({ trades }: { trades: Trade[] | null }) {
   return (
     <Panel title="Engine trades">
       {!trades || trades.length === 0 ? (
-        <Empty>The engine has not traded yet.</Empty>
+        <EmptyFox line="trades" />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

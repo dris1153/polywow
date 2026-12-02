@@ -31,7 +31,7 @@ function HealthRing({ health }: { health: Health }) {
     <div className="flex items-center gap-3">
       <svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label={`Cycle health: ${health.label}`}>
         <circle cx="34" cy="34" r={r} fill="none" stroke="var(--color-line)" strokeWidth="5" />
-        <circle cx="34" cy="34" r={r} fill="none" stroke={RING[health.tone]} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${c * (health.tone === 'long' ? 1 : health.tone === 'veto' ? 0.66 : 0.25)} ${c}`} transform="rotate(-90 34 34)" />
+        <circle cx="34" cy="34" r={r} fill="none" stroke={RING[health.tone]} strokeWidth="5" strokeLinecap="round" className="ring-draw" strokeDasharray={`${c * (health.tone === 'long' ? 1 : health.tone === 'veto' ? 0.66 : 0.25)} ${c}`} transform="rotate(-90 34 34)" />
       </svg>
       <div>
         <p className="label">Cycle health</p>

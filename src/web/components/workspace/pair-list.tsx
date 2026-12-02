@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { STAGE_LABEL } from '../../lib/funnel';
 import type { PairFilter, PairRow } from '../../lib/pairs';
 import { reasonLabel } from '../../lib/reasons';
-import { Chip, Empty } from '../ui';
+import { EmptyFox } from '../game/empty-fox';
+import { Chip } from '../ui';
 
 const PAGE = 60;
 
@@ -40,7 +41,7 @@ export function PairList({ rows, total, filter, onFilter, selected, onSelect }: 
         </select>
       </header>
       {rows.length === 0 ? (
-        <Empty>No pair matches these filters.</Empty>
+        <EmptyFox line="pairs" />
       ) : (
         <ul className="divide-y divide-line">
           {rows.slice(0, shown).map((r) => (

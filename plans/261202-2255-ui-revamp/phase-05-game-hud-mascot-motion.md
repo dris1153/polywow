@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Game HUD, mascot, microcopy, motion"
-status: pending
+status: in-progress
 priority: P3
 effort: "0.5d"
 dependencies: [4]
@@ -48,3 +48,13 @@ The personality layer, strictly discipline-based: Live License, Safety shield, c
 ## Risk Assessment
 - Mascot cheesiness: small, optional, never blocks content.
 - Gamification drifting toward performance rewards: enforced by the type-level input and the grep check.
+
+## Build log (2026-12-02)
+Built and checked in headless Chrome on a scratch server over a copy of the real database. typecheck, 345 tests (7 new) and build clean; every new file under 200 lines.
+- `lib/game-state.ts`: pure function; its input type has no PnL, return, equity or win-rate field. A test greps `game-state.ts`, `microcopy.ts` and `components/game/*` for those words. `state/game-store.tsx` feeds it from `/api/gate` + latest report (check counts), `/api/engine`, the 200 latest cycles, `/api/events?stage=manage` (`SL_MISSING_FIXED` in the last 24 h), `/api/ai/stats` (only `resolved` counts), `/api/trades?limit=1` and the live socket flag.
+- Real state: licence "Locked · 3/8", shield Intact, clean cycles 8, "First demo fill" earned (the engine's FIL trade), fox sleeping (market chop, no candidates).
+- Fox (inline SVG, `components/game/fox.tsx`) moods: sleeping, sniffing, alert, shield, sad. All five were rendered by rewriting API responses in the QA browser (scanning, candidate present, engine halted, last cycle failed); nothing was seeded in the database. Shield also checked for cracked (restored stop) and off (engine disabled).
+- Rail footer HUD: fox + mood line, licence (links to the gate page), safety shield, clean cycles, Quiet mode checkbox. Gate page: badge panel under the licence header. Empty states (pair list, log, engine trades) use a sleeping fox. Quiet mode (localStorage, in-memory fallback) hides every fox and swaps in plain sentences; it persisted over a reload.
+- Motion: `NumberTick` on clean cycles and funnel stage counts, health ring dash transition, fox breathing/sniffing keyframes, all under the existing `prefers-reduced-motion` rule.
+- Deviations: the "AI saved N bad trades" badge is replaced by "Enough data to judge the AI" (50 resolved shadow trades on each side), because "saved trades" would be a result figure and the plan forbids those in the HUD. No separate microcopy for regime verdicts or kill: the hero verdicts keep their existing plain text. The HUD sits in the rail footer, which is hidden below `lg`; phone layout is phase 6.
+- Note: a scratch server must set `DASHBOARD_PASSWORD` (not `PASSWORD`); the first attempt picked up the real password from `.env`, so it was restarted before any login.
