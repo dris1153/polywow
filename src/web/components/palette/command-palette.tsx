@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { post } from '../../lib/api';
 import { buildCommands, filterCommands, type Command } from '../../lib/commands';
 import { requestDialog } from '../../lib/dialog-bus';
+import { setNotifications, useNotificationsOn } from '../../lib/notify';
 import { pairRows } from '../../lib/pairs';
 import { useCycleView } from '../../state/cycle-store';
 import { useDashboard } from '../../state/dashboard-store';
@@ -10,14 +11,15 @@ import { useDashboard } from '../../state/dashboard-store';
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { engine, status } = useDashboard();
   const { live, events } = useCycleView();
+  const notifications = useNotificationsOn();
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
 
   const pairs = useMemo(() => pairRows(events).map((r) => r.instId), [events]);
   const commands = useMemo(
-    () => buildCommands({ engine, live, scanning: status?.scanning ?? false, pairs, navigate: (h) => (location.hash = h), post, openDialog: requestDialog }),
-    [engine, live, status?.scanning, pairs],
+    () => buildCommands({ engine, live, scanning: status?.scanning ?? false, pairs, navigate: (h) => (location.hash = h), post, openDialog: requestDialog, notifications, setNotifications: (on) => void setNotifications(on) }),
+    [engine, live, status?.scanning, pairs, notifications],
   );
   const shown = useMemo(() => filterCommands(commands, query), [commands, query]);
 

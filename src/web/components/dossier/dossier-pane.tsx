@@ -57,7 +57,7 @@ export function DossierPane({ instId, onClose }: { instId: string; onClose: () =
               {candidate && <span className={`ml-3 align-middle font-mono text-xs uppercase ${candidate.direction === 'long' ? 'text-long' : 'text-short'}`}>{candidate.direction}</span>}
             </h2>
           </div>
-          <button onClick={onClose} aria-label="Close dossier" className="rounded-md px-2 py-1 text-sm text-mute hover:bg-raised hover:text-ink">
+          <button onClick={onClose} aria-label="Close dossier" className="rounded-md px-2 py-1 text-sm text-mute hover:bg-raised hover:text-ink max-sm:size-11">
             ✕
           </button>
         </div>

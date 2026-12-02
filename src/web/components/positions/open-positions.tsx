@@ -18,7 +18,42 @@ export function OpenPositions({ positions, active }: { positions: PositionRow[] 
       {!positions || positions.length === 0 ? (
         <Empty>No open positions.</Empty>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+        <ul className="divide-y divide-line sm:hidden">
+          {positions.map((p) => {
+            const t = active.get(p.instId);
+            const upl = p.upl ?? 0;
+            return (
+              <li key={p.instId} className="space-y-3 px-4 py-4">
+                <div className="flex items-center gap-3">
+                  <a href={`#/?pair=${p.instId}`} className="py-2.5 font-medium hover:text-accent max-sm:min-w-11">
+                    {p.instId.replace('-USDT-SWAP', '')}
+                  </a>
+                  <span className={`font-mono text-xs uppercase ${p.pos > 0 ? 'text-long' : 'text-short'}`}>{p.pos > 0 ? 'long' : 'short'}</span>
+                  <span className="ml-auto">{p.engine ? <Chip tone="pass">engine</Chip> : <Chip>external</Chip>}</span>
+                </div>
+                <dl className="grid grid-cols-3 gap-x-3 gap-y-2 text-xs">
+                  {[['Size', Math.abs(p.pos)], ['Entry', fmtPrice(p.avgPx)], ['Mark', fmtPrice(p.markPx)]].map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="label">{k}</dt>
+                      <dd className="num mt-0.5 text-sm">{v}</dd>
+                    </div>
+                  ))}
+                  <div>
+                    <dt className="label">uPnL</dt>
+                    <dd className={`num mt-0.5 text-sm ${upl >= 0 ? 'text-long' : 'text-short'}`}>{fmtUsd(p.upl)}</dd>
+                  </div>
+                  <div>
+                    <dt className="label">R now</dt>
+                    <dd className="num mt-0.5 text-sm">{fmtR(rNow(p, t))}</dd>
+                  </div>
+                </dl>
+                {t ? <StopTargetTrack entry={t.entry} stop={t.stopLoss} target={t.takeProfit} mark={p.markPx} /> : <span className="text-xs text-faint">no engine plan</span>}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full text-sm">
             <thead>
               <tr>
@@ -59,6 +94,7 @@ export function OpenPositions({ positions, active }: { positions: PositionRow[] 
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Panel>
   );

@@ -33,7 +33,7 @@ export function Button({ variant = 'ghost', className = '', ...props }: ButtonHT
   return (
     <button
       {...props}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-[filter,background-color,border-color] duration-[var(--duration-fast)] disabled:opacity-40 ${VARIANT[variant]} ${className}`}
+      className={`rounded-lg px-3 py-1.5 text-sm font-medium max-sm:min-h-11 transition-[filter,background-color,border-color] duration-[var(--duration-fast)] disabled:opacity-40 ${VARIANT[variant]} ${className}`}
     />
   );
 }

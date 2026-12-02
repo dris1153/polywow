@@ -26,7 +26,7 @@ export function FunnelStrip({ stats, previous, selected, scanning, onSelect, rea
 
   return (
     <div className="space-y-3">
-      <ol className="grid grid-cols-5 gap-2 xl:grid-cols-10">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5 xl:grid-cols-10">
         {stats.map((s, i) => {
           const empty = s.in === 0;
           const isStop = s.stage === stoppedAt;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { api } from './api';
 
 export interface Polled<T> {
@@ -91,4 +91,18 @@ export function useLatest<T>(value: T) {
   const ref = useRef(value);
   ref.current = value;
   return ref;
+}
+
+const PHONE = '(max-width: 639px)';
+
+/** True below Tailwind's `sm` breakpoint; only for structural switches (sheet instead of pane), styling stays in CSS. */
+export function useIsPhone(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = matchMedia(PHONE);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => matchMedia(PHONE).matches,
+  );
 }

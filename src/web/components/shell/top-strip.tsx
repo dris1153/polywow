@@ -17,10 +17,10 @@ const TITLES: Record<Route['page'], string> = {
 export function TopStrip({ route }: { route: Route }) {
   const { status } = useDashboard();
   return (
-    <header className="sticky top-0 z-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-bg/90 px-6 py-3 backdrop-blur">
-      <h1 className="display text-3xl leading-none">{TITLES[route.page]}</h1>
-      <div className="min-w-0 flex-1">{route.page === 'workspace' && <CycleScrubber />}</div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <header className="z-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-bg/90 px-4 py-3 backdrop-blur sm:sticky sm:top-0 sm:px-6">
+      <h1 className="display text-2xl leading-none sm:text-3xl">{TITLES[route.page]}</h1>
+      <div className="order-last min-w-0 basis-full sm:order-none sm:basis-0 sm:flex-1">{route.page === 'workspace' && <CycleScrubber />}</div>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-5 gap-y-2 sm:ml-0">
         <div className="text-right">
           <p className="label">Equity</p>
           <p className="num text-sm" title="USDT account equity">

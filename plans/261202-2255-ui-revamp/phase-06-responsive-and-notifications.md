@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Responsive phone view and notifications"
-status: pending
+status: in-progress
 priority: P3
 effort: "0.5d"
 dependencies: [5]
@@ -44,3 +44,12 @@ Make the dashboard usable at 390px for the "check on it from my phone" case, and
 - Notification spam during a bad data hour: throttle (max one per kind per 5 minutes).
 - Bottom sheet focus handling: reuse native `<dialog>` patterns.
 - Real phone testing is limited to emulated viewports; say so in the build log.
+
+## Build log (2026-12-02)
+Built and checked in headless Chrome (emulated phone viewports, touch on) against a scratch server on a copy of the real database. typecheck, 352 tests (7 new) and build clean; every file under 200 lines. Real phones were not used.
+- Layout: below Tailwind `sm` (640px) the rail is hidden and a bottom bar (Home, Positions, Log, Gate, More) takes over; above it nothing changed. One `useIsPhone` hook, used only to swap the dossier pane for a bottom sheet; everything else is CSS breakpoints, no duplicate page trees. The top strip is no longer sticky on phone; the cycle picker collapses to a one-line label with the same step and Live buttons; the funnel is a 2-column grid; open positions and engine trades become card lists.
+- "More" sheet (native `<dialog>`, `components/bottom-sheet.tsx`): environment badge and "Switch environment…" (disabled with the reason while the engine runs), search, the discipline HUD with Quiet mode, notifications, status dots, sign out.
+- Pause and Kill stay in the header on phone (44x44), so Kill is one tap and then the typed KILL confirmation; in QA the dialog opened with the confirm button disabled and no POST was sent. The header "Go live" button is hidden on phone (it lives in More and the palette).
+- Overflow audit at 360, 390, 430, 1024 and 1440 on workspace, workspace with a pair open, positions, log and gate: no horizontal page scroll anywhere. Touch targets: buttons, form fields, scrubber buttons and the dossier close are >= 44px on phone; the only exception left is the TradingView attribution link inside the chart, which the library requires.
+- Notifications (`lib/notify.ts`): off by default; turning on asks the browser and stays off if refused or unsupported. Triggers: new candidates (one per cycle), engine halted, kill switch, failed scan, order placed. Each id at most once, one per kind every 5 minutes, text is fixed wording with pair names only (never reason text). Toggle in the rail footer, the More sheet and the palette. Unit tests cover dedupe, throttle, wording and that reason text never leaks. Not tested end to end: the scratch database had no live candidate or order event to make the socket fire, so delivery was checked only up to the preference being stored (with a stubbed Notification).
+- Known limit: notifications arrive only while a tab is open (no service worker or push, as planned). Light theme, compare-two-sides and sound remain after v1.

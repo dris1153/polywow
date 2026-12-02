@@ -16,7 +16,7 @@ interface Props {
   onSelect: (instId: string) => void;
 }
 
-const field = 'rounded-lg border border-line-strong bg-panel px-3 py-1.5 text-sm outline-none focus:border-accent';
+const field = 'rounded-lg border border-line-strong bg-panel px-3 py-1.5 text-sm outline-none focus:border-accent max-sm:min-h-11';
 
 /** Every pair of the selected cycle, furthest-in-the-funnel first. Renders in pages of 60 so a 700-pair cycle stays light. */
 export function PairList({ rows, total, filter, onFilter, selected, onSelect }: Props) {

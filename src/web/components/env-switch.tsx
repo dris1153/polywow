@@ -13,7 +13,7 @@ export function EnvBadge() {
 }
 
 /** Why switching is not possible right now, or null when it is. */
-function blockedReason(engine: ReturnType<typeof useDashboard>['engine']): string | null {
+export function blockedReason(engine: ReturnType<typeof useDashboard>['engine']): string | null {
   if (!engine?.enabled) return 'The execution engine is off (EXECUTION=0)';
   if (engine.state === 'running') return 'Pause the engine first';
   if ((engine.activeTrades ?? 0) > 0) return 'Trades are still open or pending';
@@ -30,7 +30,7 @@ export function EnvSwitch() {
 
   return (
     <>
-      <Button disabled={blocked !== null} title={blocked ?? `Switch to ${target.toUpperCase()}`} onClick={() => setOpen(true)}>
+      <Button className="max-sm:hidden" disabled={blocked !== null} title={blocked ?? `Switch to ${target.toUpperCase()}`} onClick={() => setOpen(true)}>
         {target === 'live' ? 'Go live' : 'Back to demo'}
       </Button>
       <ConfirmDialog

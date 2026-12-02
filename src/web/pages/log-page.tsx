@@ -9,7 +9,7 @@ import { useDashboard } from '../state/dashboard-store';
 
 const PAGE = 200;
 const MAX_ROWS = 2000;
-const field = 'rounded-lg border border-line-strong bg-panel px-3 py-1.5 text-sm outline-none focus:border-accent';
+const field = 'rounded-lg border border-line-strong bg-panel px-3 py-1.5 text-sm outline-none focus:border-accent max-sm:min-h-11';
 
 /** Every decision the engine recorded, newest first, filterable; each row links to the scan cycle it came from. */
 export function LogPage() {

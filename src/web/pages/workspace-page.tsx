@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import type { Stage } from '../../shared/decision-types';
+import { BottomSheet } from '../components/bottom-sheet';
 import { CandidateCard } from '../components/candidate-card';
 import { DossierPane } from '../components/dossier/dossier-pane';
 import { FunnelStrip } from '../components/workspace/funnel-strip';
 import { HeroVerdict } from '../components/workspace/hero-verdict';
 import { PairList } from '../components/workspace/pair-list';
 import { FUNNEL_STAGES, groupRejects, stageStats } from '../lib/funnel';
-import { setHashQuery, useHashQuery } from '../lib/hooks';
+import { setHashQuery, useHashQuery, useIsPhone } from '../lib/hooks';
 import { filterRows, pairRows } from '../lib/pairs';
 import { useCycleView } from '../state/cycle-store';
 import { useDashboard } from '../state/dashboard-store';
@@ -17,6 +18,7 @@ export function WorkspacePage() {
   const { summary, events, previous, live, loading, select } = useCycleView();
   const query = useHashQuery();
   const [text, setText] = useState('');
+  const phone = useIsPhone();
 
   const stage = FUNNEL_STAGES.find((s) => s === query.get('stage')) ?? null;
   const reason = query.get('reason');
@@ -52,7 +54,11 @@ export function WorkspacePage() {
           selected={pair}
           onSelect={(id) => setHashQuery({ pair: pair === id ? null : id })}
         />
-        {pair ? (
+        {phone ? (
+          <BottomSheet open={pair !== null} title="Pair dossier" onClose={() => setHashQuery({ pair: null })}>
+            {pair && <DossierPane key={pair} instId={pair} onClose={() => setHashQuery({ pair: null })} />}
+          </BottomSheet>
+        ) : pair ? (
           <DossierPane key={pair} instId={pair} onClose={() => setHashQuery({ pair: null })} />
         ) : (
           <div className="card px-6 py-12 text-center">

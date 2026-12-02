@@ -23,6 +23,9 @@ export interface CommandContext {
   navigate(hash: string): void;
   post(path: string): Promise<unknown>;
   openDialog(name: DialogName): void;
+  notifications: boolean;
+  /** Asks the browser for permission when turning on, so it may not end up on. */
+  setNotifications(on: boolean): void;
 }
 
 const PAGES: [string, string, string][] = [
@@ -44,6 +47,8 @@ export function buildCommands(ctx: CommandContext): Command[] {
   }
   if (!ctx.scanning && ctx.live) out.push({ id: 'scan', label: 'Scan now', group: 'Actions', keywords: 'refresh run cycle', run: () => void ctx.post('/api/scan-now') });
   if (!ctx.live) out.push({ id: 'live', label: 'Back to the live cycle', group: 'Actions', keywords: 'latest now', run: () => ctx.navigate('#/') });
+
+  out.push({ id: 'notify', label: ctx.notifications ? 'Turn notifications off' : 'Turn notifications on', group: 'Actions', keywords: 'alerts browser', hint: 'this tab only', run: () => ctx.setNotifications(!ctx.notifications) });
 
   for (const id of ctx.pairs) out.push({ id: `pair:${id}`, label: id.replace('-USDT-SWAP', ''), group: 'Pairs', keywords: id, hint: 'open its dossier', run: () => ctx.navigate(`#/?pair=${id}`) });
   return out;

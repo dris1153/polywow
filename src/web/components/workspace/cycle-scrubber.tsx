@@ -17,10 +17,13 @@ export function CycleScrubber() {
 
   return (
     <div className="flex min-w-0 items-center gap-3" role="group" aria-label="Scan cycles">
-      <button onClick={() => step(-1)} aria-label="Older cycle" className="rounded px-1.5 py-1 text-mute hover:bg-raised hover:text-ink">
+      <button onClick={() => step(-1)} aria-label="Older cycle" className="rounded px-1.5 py-1 text-mute hover:bg-raised hover:text-ink max-sm:size-11">
         ◀
       </button>
-      <div tabIndex={0} onKeyDown={onKey} className="flex h-9 min-w-0 flex-1 items-end gap-px overflow-hidden rounded-md px-1" aria-label="Cycle timeline, use left and right arrow keys">
+      <p className="num min-w-0 flex-1 truncate text-center text-xs text-mute sm:hidden">
+        {summary ? `${fmtDateTime(summary.startedAt)} · ${REGIME_WORD[summary.regime] ?? summary.regime} · ${summary.candidates.length} cand.` : '-'}
+      </p>
+      <div tabIndex={0} onKeyDown={onKey} className="hidden h-9 min-w-0 flex-1 items-end gap-px overflow-hidden rounded-md px-1 sm:flex" aria-label="Cycle timeline, use left and right arrow keys">
         {cycles.map((c) => {
           const selected = c.cycleId === summary?.cycleId;
           const failed = c.status === 'failed';
@@ -39,13 +42,13 @@ export function CycleScrubber() {
           );
         })}
       </div>
-      <button onClick={() => step(1)} aria-label="Newer cycle" className="rounded px-1.5 py-1 text-mute hover:bg-raised hover:text-ink">
+      <button onClick={() => step(1)} aria-label="Newer cycle" className="rounded px-1.5 py-1 text-mute hover:bg-raised hover:text-ink max-sm:size-11">
         ▶
       </button>
       <button
         onClick={() => select(null)}
         disabled={live}
-        className={`rounded-full border px-3 py-1 font-mono text-[11px] tracking-wider uppercase ${live ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line-strong text-mute hover:border-accent hover:text-ink'}`}
+        className={`rounded-full border px-3 py-1 font-mono max-sm:min-h-11 text-[11px] tracking-wider uppercase ${live ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line-strong text-mute hover:border-accent hover:text-ink'}`}
       >
         {live ? '● Live' : 'Back to live'}
       </button>

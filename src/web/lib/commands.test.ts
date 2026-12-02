@@ -9,6 +9,8 @@ const ctx = (over: Partial<CommandContext> = {}): CommandContext => ({
   navigate: vi.fn(),
   post: vi.fn(async () => ({ ok: true })),
   openDialog: vi.fn(),
+  notifications: false,
+  setNotifications: vi.fn(),
   ...over,
 });
 const ids = (c: CommandContext) => buildCommands(c).map((x) => x.id);
@@ -75,5 +77,14 @@ describe('filterCommands', () => {
     expect(filterCommands(cmds, 'eth')[0]!.label).toBe('ETH');
     expect(filterCommands(cmds, 'kill close')[0]!.id).toBe('kill');
     expect(filterCommands(cmds, 'zzzz')).toEqual([]);
+  });
+
+  it('offers the notification switch with the matching label and flips it', () => {
+    const on = ctx();
+    const cmd = buildCommands(on).find((x) => x.id === 'notify')!;
+    expect(cmd.label).toBe('Turn notifications on');
+    cmd.run();
+    expect(on.setNotifications).toHaveBeenCalledWith(true);
+    expect(buildCommands(ctx({ notifications: true })).find((x) => x.id === 'notify')!.label).toBe('Turn notifications off');
   });
 });

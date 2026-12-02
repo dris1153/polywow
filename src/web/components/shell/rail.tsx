@@ -3,6 +3,7 @@ import type { Route } from '../../lib/hooks';
 import { IconFunnel, IconGate, IconLog, IconWallet } from '../icons';
 import { EnvBadge } from '../env-switch';
 import { GameHud } from '../game/game-hud';
+import { NotifyToggle } from './notify-toggle';
 import { StatusDots } from './status-dots';
 
 const NAV: { page: Route['page']; href: string; label: string; icon: ReactNode }[] = [
@@ -15,7 +16,7 @@ const NAV: { page: Route['page']; href: string; label: string; icon: ReactNode }
 /** Left rail: brand, environment, navigation, health dots. Icons only below `lg`. */
 export function Rail({ route, onSignOut, onPalette }: { route: Route; onSignOut: () => void; onPalette: () => void }) {
   return (
-    <aside className="sticky top-0 flex h-screen flex-col gap-6 border-r border-line bg-panel/60 px-3 py-5">
+    <aside className="sticky top-0 hidden h-screen sm:flex flex-col gap-6 border-r border-line bg-panel/60 px-3 py-5">
       <div className="flex flex-col items-center gap-3 lg:flex-row lg:items-baseline lg:gap-2.5 lg:px-2">
         <span className="display text-[26px] leading-none">
           <span className="hidden lg:inline">Polywow</span>
@@ -56,6 +57,7 @@ export function Rail({ route, onSignOut, onPalette }: { route: Route; onSignOut:
       </nav>
       <div className="mt-auto hidden flex-col gap-4 lg:flex lg:px-2">
         <GameHud />
+        <NotifyToggle />
         <StatusDots />
         <button onClick={onSignOut} className="self-start text-xs text-faint hover:text-ink">
           Sign out
