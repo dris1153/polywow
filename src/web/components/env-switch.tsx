@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { post } from '../lib/api';
+import { useDialogRequest } from '../lib/dialog-bus';
 import { useDashboard } from '../state/dashboard-store';
 import { ConfirmDialog } from './confirm-dialog';
 import { Button } from './ui';
@@ -22,6 +23,7 @@ function blockedReason(engine: ReturnType<typeof useDashboard>['engine']): strin
 export function EnvSwitch() {
   const { status, engine, reload } = useDashboard();
   const [open, setOpen] = useState(false);
+  useDialogRequest('env', () => setOpen(true));
   if (!status) return null;
   const target = status.env === 'demo' ? 'live' : 'demo';
   const blocked = blockedReason(engine);

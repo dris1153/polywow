@@ -27,7 +27,7 @@ export function AiValueCard() {
         <>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-mute"><th className="py-1">Decision</th><th>Reviewed</th><th>Resolved</th><th>Filled</th><th>Avg net R</th></tr>
+              <tr className="label text-left"><th className="py-1 font-medium">Decision</th><th className="font-medium">Reviewed</th><th className="font-medium">Resolved</th><th className="font-medium">Filled</th><th className="font-medium">Avg net R</th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {ROWS.map(([key, label]) => {
@@ -35,10 +35,10 @@ export function AiValueCard() {
                 return (
                   <tr key={key}>
                     <td className="py-1.5">{label}</td>
-                    <td className="font-mono">{s?.reviewed ?? 0}</td>
-                    <td className="font-mono">{s?.resolved ?? 0}</td>
-                    <td className="font-mono">{s?.filled ?? 0}</td>
-                    <td className={`font-mono ${(s?.avgNetR ?? 0) >= 0 ? 'text-long' : 'text-short'}`}>{s?.avgNetR == null ? '-' : s.avgNetR.toFixed(2)}</td>
+                    <td className="num">{s?.reviewed ?? 0}</td>
+                    <td className="num">{s?.resolved ?? 0}</td>
+                    <td className="num">{s?.filled ?? 0}</td>
+                    <td className={`num ${(s?.avgNetR ?? 0) >= 0 ? 'text-long' : 'text-short'}`}>{s?.avgNetR == null ? '-' : s.avgNetR.toFixed(2)}</td>
                   </tr>
                 );
               })}

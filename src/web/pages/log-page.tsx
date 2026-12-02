@@ -4,14 +4,17 @@ import { Button, Panel } from '../components/ui';
 import { api } from '../lib/api';
 import { FUNNEL_STAGES, STAGE_LABEL } from '../lib/funnel';
 import type { DecisionEvent } from '../lib/types';
+import { useCycleView } from '../state/cycle-store';
 import { useDashboard } from '../state/dashboard-store';
 
 const PAGE = 200;
 const MAX_ROWS = 2000;
-const field = 'rounded border border-line bg-panel px-2 py-1.5 text-sm';
+const field = 'rounded-lg border border-line-strong bg-panel px-3 py-1.5 text-sm outline-none focus:border-accent';
 
-export function TimelinePage() {
+/** Every decision the engine recorded, newest first, filterable; each row links to the scan cycle it came from. */
+export function LogPage() {
   const { feed } = useDashboard();
+  const { cycles, latestId } = useCycleLinks();
   const [stage, setStage] = useState('');
   const [outcome, setOutcome] = useState('');
   const [instId, setInstId] = useState('');
@@ -23,7 +26,8 @@ export function TimelinePage() {
     const p = new URLSearchParams({ limit: String(PAGE) });
     if (stage) p.set('stage', stage);
     if (outcome) p.set('outcome', outcome);
-    if (instId.trim()) p.set('instId', instId.trim().toUpperCase().includes('-') ? instId.trim().toUpperCase() : `${instId.trim().toUpperCase()}-USDT-SWAP`);
+    const text = instId.trim().toUpperCase();
+    if (text) p.set('instId', text.includes('-') ? text : `${text}-USDT-SWAP`);
     return p;
   }, [stage, outcome, instId]);
 
@@ -39,7 +43,7 @@ export function TimelinePage() {
   }, [query]);
 
   // Events that arrive over the socket while this page is open, if they match the filters.
-  const live = useMemo(() => {
+  const fresh = useMemo(() => {
     const known = new Set(rows.map((r) => r.id));
     const want = query.get('instId');
     return feed.filter((e) => !known.has(e.id) && (!stage || e.stage === stage) && (!outcome || e.outcome === outcome) && (!want || e.instId === want) && e.ts > (rows[0]?.ts ?? 0));
@@ -57,9 +61,11 @@ export function TimelinePage() {
     setMore(r.length === PAGE);
   }
 
+  const cycleHref = (id: string) => (cycles.has(id) ? (id === latestId ? '#/' : `#/?cycle=${id}`) : null);
+
   return (
     <Panel
-      title="Event timeline"
+      title="Decision log"
       right={
         <div className="flex flex-wrap gap-2">
           <select aria-label="Stage" value={stage} onChange={(e) => setStage(e.target.value)} className={field}>
@@ -81,7 +87,7 @@ export function TimelinePage() {
       }
     >
       {error && <p className="mb-3 text-sm text-short">{error}</p>}
-      <EventFeed events={[...live, ...rows]} />
+      <EventFeed events={[...fresh, ...rows]} cycleHref={cycleHref} />
       {more && rows.length > 0 && (
         <div className="mt-4 text-center">
           <Button onClick={older}>Load older</Button>
@@ -89,4 +95,10 @@ export function TimelinePage() {
       )}
     </Panel>
   );
+}
+
+/** Which scan cycles can be opened from a log row, and which one is the latest. */
+function useCycleLinks() {
+  const { cycles } = useCycleView();
+  return useMemo(() => ({ cycles: new Set(cycles.map((c) => c.cycleId)), latestId: cycles.at(-1)?.cycleId ?? null }), [cycles]);
 }

@@ -24,11 +24,11 @@ export function CandidateCard({ candidate: c, cycleId, events, engine, onChanged
   const act = (what: 'approve' | 'reject') => post(`/api/candidates/${what}`, { id: waiting?.id }).then(onChanged, onChanged);
 
   return (
-    <article className="rounded-lg border border-line bg-panel p-4">
+    <article className="card glow-hover p-4">
       <header className="flex items-center gap-3">
         <ScoreRing score={c.score} />
         <div className="min-w-0 flex-1">
-          <a href={`#/pair/${c.instId}`} className="block truncate font-semibold hover:text-accent">
+          <a href={`#/?pair=${c.instId}`} className="block truncate font-semibold hover:text-accent">
             {c.instId.replace('-USDT-SWAP', '')}
             <span className="text-mute">/USDT</span>
           </a>
@@ -39,8 +39,8 @@ export function CandidateCard({ candidate: c, cycleId, events, engine, onChanged
       <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
         {[['Entry', c.entry], ['Stop', c.stopLoss], ['Target', c.takeProfit]].map(([k, v]) => (
           <div key={String(k)}>
-            <dt className="text-mute">{k}</dt>
-            <dd className="font-mono">{fmtPrice(v as number)}</dd>
+            <dt className="label">{k}</dt>
+            <dd className="num mt-0.5">{fmtPrice(v as number)}</dd>
           </div>
         ))}
       </dl>

@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Positions, log, gate, command palette"
-status: pending
+status: in-progress
 priority: P2
 effort: "1d"
 dependencies: [3]
@@ -46,3 +46,13 @@ Bring the remaining three pages into the new design, add the Ctrl+K command pale
 ## Risk Assessment
 - Palette bypassing confirmations: all destructive commands only open the existing dialogs, tested.
 - Feature creep in Positions: keep to the current data (no new endpoints).
+
+## Build log (2026-12-02)
+Built and checked in headless Chrome against a scratch server on a copy of the real database (22 real cycles, the real engine trade, report #5). typecheck, 338 tests and build clean; no source file over 200 lines; no unused file left in `src/web`.
+- Routes renamed: `#/` workspace, `#/positions`, `#/log`, `#/gate` (old `#/timeline`, `#/backtest`, `#/pair/X` still work as redirects). Rail: Workspace, Positions, Log, Gate, plus a "Search or jump" button. Old pages (`timeline-page`, `backtest-page`) deleted; no token aliases had been needed.
+- Positions: equity / today-vs-limit meter / engine-trades stats, equity curve, open positions table with an owner chip and a stop-to-target track (stop left, target right, entry tick, mark dot, % to each), engine trades table.
+- Log: same filters and paging, rows link to their scan cycle when that cycle is browsable (engine and kill events have none), pair names open the dossier.
+- Gate: licence header (lock, Granted / Not granted with the real reason, config hashes, "N of 8 checks" meter), report stats, gate checks, per-fold returns, AI value table.
+- Command palette (Ctrl/Cmd+K or "/" outside text fields): pages, pairs of the selected cycle, Pause or Resume, Kill switch..., Switch environment..., Scan now, Back to the live cycle. Availability rules are unit tested; Kill and environment switch only open their normal confirmation dialogs through a small dialog bus. QA: the Kill command opened the typed-confirmation dialog and no POST was sent; "position" + Enter navigated; "sol" + Enter opened the SOL dossier.
+- Deviations: no new endpoints; the palette is not wired to approve/reject candidates; mobile layouts are phase 6.
+- Finding while checking Positions: the user's real server (EXECUTION on, engine running) placed a FIL-USDT-SWAP short on 2026-12-01 18:00 UTC: LLM reduce, risk OK (14636 contracts, risk 14.92 USDT), post-only order, filled 18:01, stop moved to break-even at +1R on 22:40 UTC. This is the first full run of the AI gate, risk engine and position manager on the demo account.

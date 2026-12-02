@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { post } from '../lib/api';
+import { useDialogRequest } from '../lib/dialog-bus';
 import { useDashboard } from '../state/dashboard-store';
 import { ConfirmDialog } from './confirm-dialog';
 import { Button } from './ui';
@@ -14,6 +15,7 @@ export function EngineControls() {
   const { engine, reload } = useDashboard();
   const [killing, setKilling] = useState(false);
   const [busy, setBusy] = useState(false);
+  useDialogRequest('kill', () => setKilling(true));
 
   if (!engine) return null;
   if (!engine.enabled || !engine.state) {

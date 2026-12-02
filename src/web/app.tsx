@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { CommandPalette } from './components/palette/command-palette';
 import { AppShell } from './components/shell/app-shell';
 import { LoginForm } from './login-form';
 import { UNAUTHORIZED_EVENT } from './lib/api';
 import { useRoute } from './lib/hooks';
-import { BacktestPage } from './pages/backtest-page';
+import { GatePage } from './pages/gate-page';
+import { LogPage } from './pages/log-page';
 import { PositionsPage } from './pages/positions-page';
-import { TimelinePage } from './pages/timeline-page';
 import { WorkspacePage } from './pages/workspace-page';
 import { CycleViewProvider } from './state/cycle-store';
 import { DashboardProvider } from './state/dashboard-store';
@@ -24,13 +25,28 @@ function PairRedirect({ instId }: { instId: string }) {
 
 function Shell({ onSignOut }: { onSignOut: () => void }) {
   const route = useRoute();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+
   return (
-    <AppShell route={route} onSignOut={onSignOut}>
-      {route.page === 'funnel' && <WorkspacePage />}
+    <AppShell route={route} onSignOut={onSignOut} onPalette={() => setPaletteOpen(true)}>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {route.page === 'workspace' && <WorkspacePage />}
       {route.page === 'pair' && <PairRedirect instId={route.instId} />}
       {route.page === 'positions' && <PositionsPage />}
-      {route.page === 'timeline' && <TimelinePage />}
-      {route.page === 'backtest' && <BacktestPage />}
+      {route.page === 'log' && <LogPage />}
+      {route.page === 'gate' && <GatePage />}
     </AppShell>
   );
 }
